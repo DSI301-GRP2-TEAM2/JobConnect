@@ -7,8 +7,7 @@ if (TEST_URI) { process.env.MONGODB_URI = TEST_URI; process.env.JWT_SECRET = "te
 
 const mongoose = require("mongoose");
 const User = require("../src/models/User");
-const { registerHandler } = require("../src/handlers/register");
-const context = { error() {}, log() {} };
+const { registerHandler } = require("../src/controllers/authController");const context = { error() {}, log() {} };
 const fakeRequest = (body) => ({ json: async () => body });
 
 const entreprise = { nom: "TechCorp Solutions", nomEntreprise: "TechCorp Solutions", email: "entreprise.us02@test.local", mdp: "securepass2023", role: "entreprise" };

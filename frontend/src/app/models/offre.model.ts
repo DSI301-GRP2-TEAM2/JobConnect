@@ -18,6 +18,21 @@ export interface Offre {
   statut: string;
   categorie?: Categorie;
   entreprise?: EntrepriseOffre;
+  lieu?: string;
   localisation?: string;
   typeContrat?: string;
+  motifRefus?: string;
+  missionsPrincipales?: string;
+  profilRecherche?: string;
 }
+
+export interface OffreDraft extends Pick<Offre, 'titre' | 'description' | 'localisation' | 'typeContrat' | 'missionsPrincipales' | 'profilRecherche'> {
+  categorie: string;
+  salaire?: number;
+}
+
+export interface OffreCreee extends OffreDraft {
+  id: string;
+  statut: string;
+}
+

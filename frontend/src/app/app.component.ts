@@ -1,23 +1,25 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CatalogueComponent } from './components/catalogue/catalogue.component';
+import { RouterOutlet, RouterLink } from '@angular/router';
 import { EntrepriseRegisterComponent } from './components/entreprise-register/entreprise-register.component';
 import { AuthService } from './services/auth.service';
+import { EntrepriseViewService } from './services/entreprise-view.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, CatalogueComponent, EntrepriseRegisterComponent],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, EntrepriseRegisterComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
 export class AppComponent {
+  authService = inject(AuthService);
+  entrepriseView = inject(EntrepriseViewService);
+
   loginEmail = '';
   loginMdp = '';
   loginError = '';
-
-  constructor(public authService: AuthService) {}
 
   getInitials(): string {
     const user = this.authService.currentUser;

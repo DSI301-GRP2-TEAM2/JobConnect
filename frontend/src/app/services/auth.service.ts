@@ -2,19 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-
-export interface User {
-  _id: string;
-  nom: string;
-  prenom?: string;
-  email: string;
-  role: string;
-}
-
-export interface AuthResponse {
-  token: string;
-  user: User;
-}
+import { User, AuthResponse, RegisterCandidatPayload, RegisterCandidatResponse } from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root'
@@ -46,6 +34,10 @@ export class AuthService {
     return !!this.currentToken && this.currentUser?.role === 'candidat';
   }
 
+  isEntreprise(): boolean {
+    return !!this.currentToken && this.currentUser?.role === 'entreprise';
+  }
+
   login(email: string, mdp: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/api/auth/login`, { email, mdp }).pipe(
       tap((res) => {
@@ -64,6 +56,10 @@ export class AuthService {
       nom: data.nomEntreprise,
       role: 'entreprise'
     });
+  }
+
+  registerCandidat(payload: RegisterCandidatPayload): Observable<RegisterCandidatResponse> {
+    return this.http.post<RegisterCandidatResponse>(`${this.apiUrl}/api/auth/register/candidat`, payload);
   }
 
   logout(): void {

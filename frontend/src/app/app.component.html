@@ -23,10 +23,10 @@
       </div>
 
   <div *ngIf="!authService.currentUser || !authService.currentToken" class="auth-buttons">
-        <a routerLink="/register-candidat" class="btn btn-outline btn-sm">S'inscrire</a>
-        <button class="btn btn-outline btn-sm" (click)="authService.openEntrepriseModal()">Inscription Entreprise</button>
-        <button class="btn btn-primary btn-sm" (click)="authService.openLoginModal()">Connexion</button>
-      </div>
+  <a routerLink="/register-candidat" class="btn btn-outline btn-sm">S'inscrire</a>
+  <button class="btn btn-primary btn-sm" (click)="authService.openLoginModal()">Connexion</button>
+  <button class="btn btn-outline btn-sm" (click)="authService.openEntrepriseModal()">Inscription Entreprise</button>
+</div>
     </div>
   </div>
 </header>

@@ -24,21 +24,22 @@
         </p>
       </div>
 
-      <div class="detail-card" *ngIf="offre.missions || offre.description">
-        <h3 class="section-title">Missions</h3>
+      <div class="detail-card" *ngIf="offre.description || getMissionsRaw()">
+        <h3 class="section-title">Missions principales</h3>
         <div class="section-divider"></div>
         <div class="missions-content">
+          <p class="section-text" *ngIf="offre.description">{{ offre.description }}</p>
           <ul class="missions-list" *ngIf="getMissions().length > 1">
-            <li *ngFor="let m of getMissions()">{{ m.replace('•', '').replace('-', '').trim() }}</li>
+            <li *ngFor="let m of getMissions()">{{ m }}</li>
           </ul>
-          <p class="section-text" *ngIf="getMissions().length <= 1">
-            {{ offre.missions || offre.description }}
+          <p class="section-text" *ngIf="getMissions().length === 1">
+            {{ getMissions()[0] }}
           </p>
         </div>
       </div>
 
       <div class="detail-card" *ngIf="getConditions() || offre.salaire">
-        <h3 class="section-title">Conditions & Rémunération</h3>
+        <h3 class="section-title">Conditions &amp; Rémunération</h3>
         <div class="section-divider"></div>
         <p class="section-text" *ngIf="getConditions()">
           {{ getConditions() }}
@@ -48,9 +49,12 @@
         </p>
       </div>
 
-      <div class="detail-card" *ngIf="getEntrepriseDescription() || getEntrepriseSiteWeb() || getEntrepriseEmail()">
+      <div class="detail-card" *ngIf="getEntrepriseNom() || getEntrepriseSecteur() || getEntrepriseDescription() || getEntrepriseSiteWeb() || getEntrepriseEmail()">
         <h3 class="section-title">À propos de l'entreprise</h3>
         <div class="section-divider"></div>
+        <p class="section-text" *ngIf="getEntrepriseNom()">
+          <strong>{{ getEntrepriseNom() }}</strong><span *ngIf="getEntrepriseSecteur()"> — {{ getEntrepriseSecteur() }}</span>
+        </p>
         <p class="section-text" *ngIf="getEntrepriseDescription()">
           {{ getEntrepriseDescription() }}
         </p>
@@ -68,19 +72,15 @@
         <div class="sidebar-divider"></div>
         <ul class="sidebar-meta-list">
           <li *ngIf="offre.dateCreation">
-            <span class="meta-label">Publication :</span>
+            <span class="meta-label">Date de publication</span>
             <span class="meta-value">{{ formatDate(offre.dateCreation) }}</span>
           </li>
           <li *ngIf="getTypeContrat()">
-            <span class="meta-label">Type de poste :</span>
+            <span class="meta-label">Type de contrat</span>
             <span class="meta-value">{{ getTypeContrat() }}</span>
           </li>
-          <li *ngIf="getExperience()">
-            <span class="meta-label">Expérience :</span>
-            <span class="meta-value">{{ getExperience() }}</span>
-          </li>
           <li *ngIf="getLieu()">
-            <span class="meta-label">Lieu :</span>
+            <span class="meta-label">Localisation</span>
             <span class="meta-value">{{ getLieu() }}</span>
           </li>
         </ul>

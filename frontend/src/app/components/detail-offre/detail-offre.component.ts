@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, Optional } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { OffreService } from '../../services/offre.service';
 import { EntrepriseDetail, Offre } from '../../models/offre.model';
 
@@ -18,9 +19,17 @@ export class DetailOffreComponent implements OnInit {
   loading = false;
   error = '';
 
-  constructor(private offreService: OffreService) {}
+  constructor(
+    private offreService: OffreService,
+    @Optional() private route: ActivatedRoute | null,
+    @Optional() private router: Router | null
+  ) {}
 
   ngOnInit(): void {
+    const routeId = this.route?.snapshot.paramMap.get('id');
+    if (routeId) {
+      this.offreId = routeId;
+    }
     if (this.offreId) {
       this.loadDetail();
     }
@@ -41,7 +50,7 @@ export class DetailOffreComponent implements OnInit {
         } else if (err.status === 401 || err.status === 403) {
           this.error = 'Accès non autorisé';
         } else {
-          this.error = 'Impossible de charger les détails de l\'offre';
+          this.error = "Impossible de charger les détails de l'offre";
         }
       }
     });
@@ -49,6 +58,7 @@ export class DetailOffreComponent implements OnInit {
 
   onRetour(): void {
     this.retour.emit();
+    this.router?.navigate(['/']);
   }
 
   postuler(): void {
@@ -82,26 +92,28 @@ export class DetailOffreComponent implements OnInit {
   }
 
   getLieu(): string {
-    return this.offre?.lieu || this.offre?.localisation || '';
+    return this.offre?.localisation || this.offre?.lieu || '';
   }
 
   getTypeContrat(): string {
     return this.offre?.typeContrat || '';
   }
 
-  getExperience(): string {
-    return this.offre?.experience || '';
+  getMissionsRaw(): string {
+    return this.offre?.missionsPrincipales || this.offre?.missions || '';
   }
 
   getMissions(): string[] {
-    const raw = this.offre?.missions || this.offre?.description || '';
+    const raw = this.getMissionsRaw();
     if (!raw) return [];
-    const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-    return lines;
+    return raw
+      .split('\n')
+      .map((l) => l.replace(/^[•\-*]\s*/, '').trim())
+      .filter((l) => l.length > 0);
   }
 
   getConditions(): string {
-    return this.offre?.conditions || this.offre?.profilRecherche || this.offre?.exigences || '';
+    return this.offre?.profilRecherche || this.offre?.conditions || this.offre?.exigences || '';
   }
 
   getEntrepriseDescription(): string {

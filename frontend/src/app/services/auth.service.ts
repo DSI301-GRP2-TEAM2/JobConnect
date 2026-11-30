@@ -2,7 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { User, AuthResponse, RegisterCandidatPayload, RegisterCandidatResponse } from '../models/auth.model';
+import {
+  User,
+  AuthResponse,
+  RegisterCandidatPayload,
+  RegisterCandidatResponse,
+  RegisterEntreprisePayload,
+  RegisterEntrepriseResponse
+} from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +19,6 @@ export class AuthService {
   currentUser: User | null = null;
   currentToken: string | null = null;
   showModal = false;
-  showEntrepriseModal = false;
   authState$ = new BehaviorSubject<User | null>(null);
 
   constructor(private http: HttpClient) {
@@ -53,10 +59,10 @@ export class AuthService {
     );
   }
 
-  registerEntreprise(data: { nomEntreprise: string; secteur?: string; siteWeb?: string; email: string; mdp: string }): Observable<unknown> {
-    return this.http.post<unknown>(`${this.apiUrl}/api/auth/register/entreprise`, {
-      nom: data.nomEntreprise,
-      ...data
+  registerEntreprise(payload: RegisterEntreprisePayload): Observable<RegisterEntrepriseResponse> {
+    return this.http.post<RegisterEntrepriseResponse>(`${this.apiUrl}/api/auth/register/entreprise`, {
+      ...payload,
+      nom: payload.nomEntreprise
     });
   }
 
@@ -73,20 +79,10 @@ export class AuthService {
   }
 
   openLoginModal(): void {
-    this.showEntrepriseModal = false;
     this.showModal = true;
   }
 
   closeLoginModal(): void {
     this.showModal = false;
-  }
-
-  openEntrepriseModal(): void {
-    this.showModal = false;
-    this.showEntrepriseModal = true;
-  }
-
-  closeEntrepriseModal(): void {
-    this.showEntrepriseModal = false;
   }
 }

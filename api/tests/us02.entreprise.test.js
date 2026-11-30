@@ -14,12 +14,19 @@ const mongoose = require("mongoose");
 const User = require("../src/models/User");
 const app = require("../src/server");
 
-const entreprise = {
-  nom: "TechCorp Solutions",
-  nomEntreprise: "TechCorp Solutions",
-  email: "us02.entreprise@us02.local",
-  mdp: "securepass2023",
-};
+const REGISTER = "/api/auth/register/entreprise";
+const SECTEUR = "Technologies de l'Information (IT)";
+
+function entreprise(tag, overrides = {}) {
+  return {
+    nom: "TechCorp Solutions",
+    nomEntreprise: "TechCorp Solutions",
+    secteur: SECTEUR,
+    email: `us02.${tag}@us02.local`,
+    mdp: "securepass2023",
+    ...overrides,
+  };
+}
 
 let server, port;
 
@@ -55,6 +62,13 @@ async function cleanup() {
   await User.deleteMany({ email: /^us02\./i });
 }
 
+function dbTest(name, fn) {
+  test(name, { skip }, async () => {
+    await cleanup();
+    await fn();
+  });
+}
+
 test.before(async () => {
   if (!TEST_URI) return;
   await mongoose.connect(TEST_URI);
@@ -72,105 +86,118 @@ test.after(async () => {
   await mongoose.disconnect();
 });
 
-test("US-02 HTTP : POST /api/auth/register/entreprise crée un compte (201)", { skip }, async () => {
-  const res = await request("POST", "/api/auth/register/entreprise", entreprise);
+dbTest("US-02 HTTP : POST /api/auth/register/entreprise crée un compte (201)", async () => {
+  const body = entreprise("creation");
+  const res = await request("POST", REGISTER, body);
   assert.equal(res.status, 201);
   assert.equal(res.json.message, "Compte entreprise créé avec succès");
   assert.equal(res.json.user.role, "entreprise");
   assert.equal(res.json.user.nomEntreprise, "TechCorp Solutions");
-  assert.equal(res.json.user.email, entreprise.email.toLowerCase());
+  assert.equal(res.json.user.email, body.email);
   assert.equal(res.json.user.mdp, undefined);
 });
 
-test("US-02 HTTP : le mot de passe est hashé avec bcrypt", { skip }, async () => {
-  const withPassword = await User.findOne({ email: entreprise.email }).select("+mdp");
+dbTest("US-02 HTTP : le compte est enregistré avec nomEntreprise et secteur", async () => {
+  const body = entreprise("stockage");
+  const res = await request("POST", REGISTER, body);
+  assert.equal(res.status, 201);
+  const dbUser = await User.findOne({ email: body.email });
+  assert.ok(dbUser);
+  assert.equal(dbUser.role, "entreprise");
+  assert.equal(dbUser.nomEntreprise, "TechCorp Solutions");
+  assert.equal(dbUser.secteur, SECTEUR);
+});
+
+dbTest("US-02 HTTP : le mot de passe est hashé avec bcrypt", async () => {
+  const body = entreprise("hash");
+  const res = await request("POST", REGISTER, body);
+  assert.equal(res.status, 201);
+  const withPassword = await User.findOne({ email: body.email }).select("+mdp");
   assert.ok(withPassword);
-  assert.notEqual(withPassword.mdp, entreprise.mdp);
+  assert.notEqual(withPassword.mdp, body.mdp);
   assert.ok(withPassword.mdp.startsWith("$2"));
 });
 
-test("US-02 HTTP : l'entreprise peut se connecter après inscription", { skip }, async () => {
-  const res = await request("POST", "/api/auth/login", { email: entreprise.email, mdp: entreprise.mdp });
+dbTest("US-02 HTTP : l'entreprise peut se connecter après inscription", async () => {
+  const body = entreprise("login");
+  const created = await request("POST", REGISTER, body);
+  assert.equal(created.status, 201);
+  const res = await request("POST", "/api/auth/login", { email: body.email, mdp: body.mdp });
   assert.equal(res.status, 200);
   assert.ok(res.json.token);
   assert.equal(res.json.user.role, "entreprise");
 });
 
-test("US-02 HTTP : refuse un email déjà utilisé (409)", { skip }, async () => {
-  const res = await request("POST", "/api/auth/register/entreprise", entreprise);
+dbTest("US-02 HTTP : refuse un email déjà utilisé (409)", async () => {
+  const body = entreprise("doublon");
+  const first = await request("POST", REGISTER, body);
+  assert.equal(first.status, 201);
+  const res = await request("POST", REGISTER, body);
   assert.equal(res.status, 409);
   assert.ok(res.json.error.includes("existe déjà"));
 });
 
-test("US-02 HTTP : refuse une entreprise sans nomEntreprise (400)", { skip }, async () => {
-  const res = await request("POST", "/api/auth/register/entreprise", {
-    ...entreprise,
-    email: "us02.sansnom@us02.local",
-    nomEntreprise: "",
-  });
+dbTest("US-02 HTTP : refuse une entreprise sans nomEntreprise (400)", async () => {
+  const res = await request("POST", REGISTER, entreprise("sansnom", { nomEntreprise: "" }));
   assert.equal(res.status, 400);
   assert.ok(Array.isArray(res.json.errors));
   assert.ok(res.json.errors.some((e) => e.includes("nomEntreprise")));
 });
 
-test("US-02 HTTP : accepte un secteur optionnel", { skip }, async () => {
-  const res = await request("POST", "/api/auth/register/entreprise", {
-    ...entreprise,
-    email: "us02.secteur@us02.local",
-    secteur: "Technologies de l'Information (IT)",
-  });
-  assert.equal(res.status, 201);
-  const dbUser = await User.findOne({ email: "us02.secteur@us02.local" });
-  assert.equal(dbUser.secteur, "Technologies de l'Information (IT)");
+dbTest("US-02 HTTP : refuse une entreprise sans secteur (400)", async () => {
+  const body = entreprise("sanssecteur");
+  delete body.secteur;
+  const res = await request("POST", REGISTER, body);
+  assert.equal(res.status, 400);
+  assert.ok(res.json.errors.some((e) => e.includes("secteur") && e.includes("obligatoire")));
 });
 
-test("US-02 HTTP : accepte un siteWeb optionnel", { skip }, async () => {
-  const res = await request("POST", "/api/auth/register/entreprise", {
-    ...entreprise,
-    email: "us02.siteweb@us02.local",
-    siteWeb: "https://techcorp.fr",
-  });
+dbTest("US-02 HTTP : refuse un secteur vide ou avec seulement des espaces (400)", async () => {
+  const vide = await request("POST", REGISTER, entreprise("secteurvide", { secteur: "" }));
+  assert.equal(vide.status, 400);
+  assert.ok(vide.json.errors.some((e) => e.includes("secteur")));
+
+  const espaces = await request("POST", REGISTER, entreprise("secteurespaces", { secteur: "   " }));
+  assert.equal(espaces.status, 400);
+  assert.ok(espaces.json.errors.some((e) => e.includes("secteur")));
+});
+
+dbTest("US-02 HTTP : un refus de validation ne crée aucun compte", async () => {
+  const body = entreprise("rejet", { secteur: "" });
+  const res = await request("POST", REGISTER, body);
+  assert.equal(res.status, 400);
+  assert.equal(await User.findOne({ email: body.email }), null);
+});
+
+dbTest("US-02 HTTP : accepte un siteWeb optionnel", async () => {
+  const body = entreprise("siteweb", { siteWeb: "https://techcorp.fr" });
+  const res = await request("POST", REGISTER, body);
   assert.equal(res.status, 201);
-  const dbUser = await User.findOne({ email: "us02.siteweb@us02.local" });
+  const dbUser = await User.findOne({ email: body.email });
   assert.equal(dbUser.siteWeb, "https://techcorp.fr");
 });
 
-test("US-02 HTTP : refuse un siteWeb invalide (400)", { skip }, async () => {
-  const res = await request("POST", "/api/auth/register/entreprise", {
-    ...entreprise,
-    email: "us02.badurl@us02.local",
-    siteWeb: "not-a-url",
-  });
+dbTest("US-02 HTTP : refuse un siteWeb invalide (400)", async () => {
+  const res = await request("POST", REGISTER, entreprise("badurl", { siteWeb: "not-a-url" }));
   assert.equal(res.status, 400);
   assert.ok(res.json.errors.some((e) => e.includes("siteWeb")));
 });
 
-test("US-02 HTTP : refuse un mot de passe trop court (400)", { skip }, async () => {
-  const res = await request("POST", "/api/auth/register/entreprise", {
-    ...entreprise,
-    email: "us02.court@us02.local",
-    mdp: "1234567",
-  });
+dbTest("US-02 HTTP : refuse un mot de passe trop court (400)", async () => {
+  const res = await request("POST", REGISTER, entreprise("court", { mdp: "1234567" }));
   assert.equal(res.status, 400);
   assert.ok(res.json.errors.some((e) => e.includes("8 caractères")));
 });
 
-test("US-02 HTTP : l'email est stocké en minuscules", { skip }, async () => {
-  const res = await request("POST", "/api/auth/register/entreprise", {
-    ...entreprise,
-    email: "US02.Mixed@US02.LOCAL",
-  });
+dbTest("US-02 HTTP : l'email est stocké en minuscules", async () => {
+  const res = await request("POST", REGISTER, entreprise("x", { email: "US02.Mixed@US02.LOCAL" }));
   assert.equal(res.status, 201);
   const dbUser = await User.findOne({ email: "us02.mixed@us02.local" });
   assert.ok(dbUser);
 });
 
-test("US-02 HTTP : refuse si le client envoie role=candidat (400)", { skip }, async () => {
-  const res = await request("POST", "/api/auth/register/entreprise", {
-    ...entreprise,
-    email: "us02.role@us02.local",
-    role: "candidat",
-  });
+dbTest("US-02 HTTP : refuse si le client envoie role=candidat (400)", async () => {
+  const res = await request("POST", REGISTER, entreprise("role", { role: "candidat" }));
   assert.equal(res.status, 400);
   assert.ok(res.json.errors.some((e) => e.includes("rôle")));
 });

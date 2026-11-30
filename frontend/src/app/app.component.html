@@ -22,11 +22,11 @@
         <button class="btn btn-outline btn-sm" (click)="authService.logout()">Déconnexion</button>
       </div>
 
-  <div *ngIf="!authService.currentUser || !authService.currentToken" class="auth-buttons">
-  <a routerLink="/register-candidat" class="btn btn-outline btn-sm">S'inscrire</a>
-  <button class="btn btn-primary btn-sm" (click)="authService.openLoginModal()">Connexion</button>
-  <button class="btn btn-outline btn-sm" (click)="authService.openEntrepriseModal()">Inscription Entreprise</button>
-</div>
+      <div *ngIf="!authService.currentUser || !authService.currentToken" class="auth-buttons">
+        <a routerLink="/register-candidat" class="btn btn-outline btn-sm">S'inscrire</a>
+        <button class="btn btn-primary btn-sm" (click)="authService.openLoginModal()">Connexion</button>
+        <a routerLink="/register-entreprise" class="btn btn-outline btn-sm">Inscription Entreprise</a>
+      </div>
     </div>
   </div>
 </header>
@@ -51,14 +51,6 @@
       <p *ngIf="loginError" class="login-error">{{ loginError }}</p>
       <button type="submit" class="btn btn-primary login-btn">Se connecter</button>
     </form>
-  </div>
-</div>
-
-<div class="modal-overlay" [class.active]="authService.showEntrepriseModal">
-  <div class="modal-card" style="max-height: 85vh; overflow-y: auto;">
-    <button class="modal-close" (click)="authService.closeEntrepriseModal()">&times;</button>
-    <h3 style="margin-bottom: 1rem; font-size: 1.3rem;">Inscription Entreprise</h3>
-    <app-entreprise-register></app-entreprise-register>
   </div>
 </div>
 

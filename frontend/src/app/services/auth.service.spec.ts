@@ -86,4 +86,44 @@ describe('AuthService', () => {
     expect(service.currentToken).toBeNull();
     expect(localStorage.getItem('jobconnect_user')).toBeNull();
   });
+
+  it('registers a company on the dedicated endpoint and takes nom from nomEntreprise', () => {
+    const service = TestBed.inject(AuthService);
+    const payload = {
+      nomEntreprise: 'TechCorp Solutions',
+      secteur: "Technologies de l'Information (IT)",
+      email: 'rh@techcorp.fr',
+      mdp: 'securepass2023'
+    };
+    const response = {
+      message: 'Compte entreprise créé avec succès',
+      user: { id: '2', nom: payload.nomEntreprise, nomEntreprise: payload.nomEntreprise, email: payload.email, role: 'entreprise' }
+    };
+    const result = jasmine.createSpy('register result');
+    service.registerEntreprise(payload).subscribe(result);
+
+    const request = http.expectOne({ method: 'POST', url: api + '/register/entreprise' });
+    expect(request.request.body).toEqual({ ...payload, nom: payload.nomEntreprise });
+    request.flush(response);
+
+    expect(result).toHaveBeenCalledWith(response);
+    expect(service.currentUser).toBeNull();
+    expect(localStorage.getItem('jobconnect_token')).toBeNull();
+  });
+
+  it('propagates a company registration error to the caller', () => {
+    const service = TestBed.inject(AuthService);
+    const error = jasmine.createSpy('register error');
+    service.registerEntreprise({
+      nomEntreprise: 'TechCorp Solutions',
+      secteur: 'Finance / Banque',
+      email: 'rh@techcorp.fr',
+      mdp: 'securepass2023'
+    }).subscribe({ error });
+
+    http.expectOne({ method: 'POST', url: api + '/register/entreprise' })
+      .flush({ error: 'Un compte avec cet email existe déjà' }, { status: 409, statusText: 'Conflict' });
+
+    expect(error).toHaveBeenCalledWith(jasmine.objectContaining({ status: 409 }));
+  });
 });

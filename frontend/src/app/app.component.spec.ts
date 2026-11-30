@@ -66,6 +66,21 @@ describe('AppComponent', () => {
     expect(page.querySelector('app-candidat-register form')).not.toBeNull();
   });
 
+  it('routes the company registration link to the dedicated company page', async () => {
+    const link = Array.from(page.querySelectorAll<HTMLAnchorElement>('.auth-buttons a'))
+      .find((a) => a.textContent?.includes('Inscription Entreprise'))!;
+
+    await fixture.ngZone!.run(async () => {
+      link.click();
+      await fixture.whenStable();
+    });
+    fixture.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/register-entreprise');
+    expect(page.querySelector('app-entreprise-register form')).not.toBeNull();
+    expect(page.querySelector('.modal-overlay.active')).toBeNull();
+  });
+
   it('switches between company tabs and displays the company initials', () => {
     auth.currentToken = 'company-token';
     auth.currentUser = { _id: '1', nom: 'JobConnect', email: 'jobs@example.com', role: 'entreprise' };

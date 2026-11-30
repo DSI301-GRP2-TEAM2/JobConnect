@@ -120,7 +120,17 @@ function validateRegisterEntreprise(body) {
   if (body && typeof body === "object" && body.role !== undefined && body.role !== "entreprise") {
     return { errors: ["Le rôle n'est pas autorisé pour cette route"] };
   }
-  return validateRegister({ ...body, role: "entreprise" });
+
+  const result = validateRegister({ ...body, role: "entreprise" });
+
+  const secteurRenseigne = body && typeof body === "object" && isNonEmptyString(body.secteur);
+  if (secteurRenseigne) {
+    return result;
+  }
+
+  return {
+    errors: [...(result.errors || []), "secteur est obligatoire pour le rôle entreprise"],
+  };
 }
 
 function validateUpdateProfil(body) {

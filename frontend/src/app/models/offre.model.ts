@@ -11,10 +11,6 @@ export interface EntrepriseDetail {
   email?: string;
   siteWeb?: string;
   secteur?: string;
-  telephone?: string;
-  adresse?: string;
-  description?: string;
-  aPropos?: string;
 }
 
 export interface EntrepriseOffre {
@@ -34,15 +30,8 @@ export interface Offre {
   lieu?: string;
   localisation?: string;
   typeContrat?: string;
-  experience?: string;
-  missions?: string;
   missionsPrincipales?: string;
-  conditions?: string;
-  exigences?: string;
   profilRecherche?: string;
-  avantages?: string;
-  descriptionEntreprise?: string;
-  aPropos?: string;
   motifRefus?: string;
 }
 

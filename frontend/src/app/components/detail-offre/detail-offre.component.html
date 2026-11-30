@@ -49,14 +49,11 @@
         </p>
       </div>
 
-      <div class="detail-card" *ngIf="getEntrepriseNom() || getEntrepriseSecteur() || getEntrepriseDescription() || getEntrepriseSiteWeb() || getEntrepriseEmail()">
+      <div class="detail-card" *ngIf="getEntrepriseNom() || getEntrepriseSecteur() || getEntrepriseSiteWeb() || getEntrepriseEmail()">
         <h3 class="section-title">À propos de l'entreprise</h3>
         <div class="section-divider"></div>
         <p class="section-text" *ngIf="getEntrepriseNom()">
           <strong>{{ getEntrepriseNom() }}</strong><span *ngIf="getEntrepriseSecteur()"> — {{ getEntrepriseSecteur() }}</span>
-        </p>
-        <p class="section-text" *ngIf="getEntrepriseDescription()">
-          {{ getEntrepriseDescription() }}
         </p>
         <div class="company-extra-meta" *ngIf="getEntrepriseSiteWeb() || getEntrepriseEmail()">
           <span *ngIf="getEntrepriseSiteWeb()">🌐 <a [href]="getEntrepriseSiteWeb()" target="_blank" rel="noopener noreferrer">{{ getEntrepriseSiteWeb() }}</a></span>

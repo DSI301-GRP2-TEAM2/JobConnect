@@ -23,7 +23,7 @@ export class DetailOffreComponent implements OnInit {
     private offreService: OffreService,
     @Optional() private route: ActivatedRoute | null,
     @Optional() private router: Router | null
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     const routeId = this.route?.snapshot.paramMap.get('id');
@@ -59,9 +59,6 @@ export class DetailOffreComponent implements OnInit {
   onRetour(): void {
     this.retour.emit();
     this.router?.navigate(['/']);
-  }
-
-  postuler(): void {
   }
 
   getEntrepriseNom(): string {
@@ -100,7 +97,7 @@ export class DetailOffreComponent implements OnInit {
   }
 
   getMissionsRaw(): string {
-    return this.offre?.missionsPrincipales || this.offre?.missions || '';
+    return this.offre?.missionsPrincipales || '';
   }
 
   getMissions(): string[] {
@@ -113,12 +110,7 @@ export class DetailOffreComponent implements OnInit {
   }
 
   getConditions(): string {
-    return this.offre?.profilRecherche || this.offre?.conditions || this.offre?.exigences || '';
-  }
-
-  getEntrepriseDescription(): string {
-    const details = this.getEntrepriseDetails();
-    return this.offre?.descriptionEntreprise || this.offre?.aPropos || details?.description || details?.aPropos || '';
+    return this.offre?.profilRecherche || '';
   }
 
   formatSalary(salaire?: number): string {

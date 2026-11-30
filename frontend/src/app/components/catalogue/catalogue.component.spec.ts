@@ -48,8 +48,9 @@ describe('CatalogueComponent', () => {
     http.expectNone(url);
   });
 
-  it('paginates published offers and opens and closes a preview', () => {
+  it('paginates published offers and emits selectOffre on detail click', () => {
     spyOn(window, 'scrollTo');
+    const selectSpy = spyOn(fixture.componentInstance.selectOffre, 'emit');
     signIn();
     expect(page.textContent).toContain('Chargement des offres');
     http.expectOne({ method: 'GET', url }).flush(offers);
@@ -63,11 +64,7 @@ describe('CatalogueComponent', () => {
     expect(page.querySelector('.offre-title')?.textContent).toBe('Offre 6');
 
     page.querySelector<HTMLButtonElement>('.btn-voir')!.click();
-    fixture.detectChanges();
-    expect(page.querySelector('.modal-card')?.textContent).toContain('Description du poste 6');
-    page.querySelector<HTMLButtonElement>('.modal-close')!.click();
-    fixture.detectChanges();
-    expect(page.querySelector('.modal-card')).toBeNull();
+    expect(selectSpy).toHaveBeenCalledWith('6');
   });
 
   it('shows a forbidden error and can retry to an empty catalogue', () => {

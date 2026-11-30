@@ -1,21 +1,15 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-
-export interface User {
-  id?: string;
-  _id: string;
-  nom: string;
-  prenom?: string;
-  email: string;
-  role: string;
-}
-
-export interface AuthResponse {
-  token: string;
-  user: User;
-}
+import {
+  User,
+  AuthResponse,
+  RegisterCandidatPayload,
+  RegisterCandidatResponse,
+  RegisterEntreprisePayload,
+  RegisterEntrepriseResponse
+} from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root'
@@ -25,6 +19,7 @@ export class AuthService {
   currentUser: User | null = null;
   currentToken: string | null = null;
   showModal = false;
+  authState$ = new BehaviorSubject<User | null>(null);
 
   constructor(private http: HttpClient) {
     this.loadToken();
@@ -36,6 +31,7 @@ export class AuthService {
     if (this.currentToken && u) {
       try {
         this.currentUser = JSON.parse(u);
+        this.authState$.next(this.currentUser);
       } catch {
         this.logout();
       }
@@ -58,8 +54,20 @@ export class AuthService {
         localStorage.setItem('jobconnect_token', res.token);
         localStorage.setItem('jobconnect_user', JSON.stringify(res.user));
         this.showModal = false;
+        this.authState$.next(res.user);
       })
     );
+  }
+
+  registerEntreprise(payload: RegisterEntreprisePayload): Observable<RegisterEntrepriseResponse> {
+    return this.http.post<RegisterEntrepriseResponse>(`${this.apiUrl}/api/auth/register/entreprise`, {
+      ...payload,
+      nom: payload.nomEntreprise
+    });
+  }
+
+  registerCandidat(payload: RegisterCandidatPayload): Observable<RegisterCandidatResponse> {
+    return this.http.post<RegisterCandidatResponse>(`${this.apiUrl}/api/auth/register/candidat`, payload);
   }
 
   logout(): void {
@@ -67,6 +75,7 @@ export class AuthService {
     this.currentUser = null;
     localStorage.removeItem('jobconnect_token');
     localStorage.removeItem('jobconnect_user');
+    this.authState$.next(null);
   }
 
   openLoginModal(): void {

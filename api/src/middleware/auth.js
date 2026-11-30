@@ -75,37 +75,30 @@ function agentAuth(req, res, next) {
   }
 }
 
-// US-03 : authentification EJS pour /me et autres pages web.
-// Comme agentAuth mais sans restriction de rôle : tout utilisateur connecté
-// (candidat, entreprise, agent) avec un cookie JWT valide est accepté.
-// Redirige vers /login au lieu de renvoyer 401 (adapté aux pages EJS).
-function requireAuth(req, res, next) {
-  const cookieToken = getCookie(req, "token") || getCookie(req, "jwt");
-  const authHeader = req.headers["authorization"] || req.headers["Authorization"];
-  const bearerToken =
-    authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
-  const token = cookieToken || bearerToken;
-
-  if (!token) {
-    return res.redirect("/login");
-  }
-
-  if (!process.env.JWT_SECRET) {
-    return res.status(500).send("Erreur serveur : JWT_SECRET manquant");
-  }
-
+// US-03 : retourne le JWT décodé si le cookie de session est valide ET que le rôle est Agent, sinon null.
+function getAgentSession(req) {
+  const token = getCookie(req, "token") || getCookie(req, "agent_token") || getCookie(req, "jwt");
+  if (!token || !process.env.JWT_SECRET) return null;
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
-    next();
-  } catch (err) {
-    return res.redirect("/login");
+    return String(decoded.role).toLowerCase() === "agent" ? decoded : null;
+  } catch {
+    return null;
   }
+}
+
+// US-03 : pages EJS, redirige vers /login sans session Agent valide.
+function requireAgentSession(req, res, next) {
+  const session = getAgentSession(req);
+  if (!session) return res.redirect("/login");
+  req.user = session;
+  next();
 }
 
 module.exports = {
   authMiddleware,
   agentAuth,
   requireRole,
-  requireAuth,
+  getAgentSession,
+  requireAgentSession,
 };

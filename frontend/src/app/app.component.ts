@@ -1,27 +1,25 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CatalogueComponent } from './components/catalogue/catalogue.component';
-import { OffreFormComponent } from './components/offre-form/offre-form.component';
-import { MesOffresComponent } from './components/mes-offres/mes-offres.component';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from './services/auth.service';
+import { EntrepriseViewService } from './services/entreprise-view.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, CatalogueComponent, OffreFormComponent, MesOffresComponent],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
 export class AppComponent {
-  companyView: 'list' | 'form' = 'list';
-  selectedOfferId: string | null = null;
-  openOffer(id: string | null): void { this.selectedOfferId = id; this.companyView = 'form'; }
+  authService = inject(AuthService);
+  entrepriseView = inject(EntrepriseViewService);
+  private router = inject(Router);
+
   loginEmail = '';
   loginMdp = '';
   loginError = '';
-
-  constructor(public authService: AuthService) {}
 
   getInitials(): string {
     const user = this.authService.currentUser;
@@ -37,7 +35,9 @@ export class AppComponent {
       next: () => {
         this.loginEmail = '';
         this.loginMdp = '';
-        window.location.reload();
+        if (!this.router.url.startsWith('/profil')) {
+          window.location.reload();
+        }
       },
       error: (err) => {
         this.loginError = err.error?.error || 'Identifiants incorrects';

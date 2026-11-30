@@ -8,7 +8,7 @@
     <ul class="nav-links" *ngIf="!authService.isEntreprise()">
       <li><button class="nav-tab" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Offres</button></li>
       <li><button class="nav-tab inactive">Mes candidatures</button></li>
-      <li><button class="nav-tab inactive">Mon profil</button></li>
+      <li><button class="nav-tab" routerLink="/profil" routerLinkActive="active">Mon profil</button></li>
     </ul>
     <ul class="nav-links" *ngIf="authService.isEntreprise()">
       <li><button class="nav-tab" [class.active]="entrepriseView.view() === 'list'" (click)="entrepriseView.showList()">Mes offres</button></li>

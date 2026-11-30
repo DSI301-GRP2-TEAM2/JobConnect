@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from './services/auth.service';
 import { EntrepriseViewService } from './services/entreprise-view.service';
 
@@ -15,6 +15,7 @@ import { EntrepriseViewService } from './services/entreprise-view.service';
 export class AppComponent {
   authService = inject(AuthService);
   entrepriseView = inject(EntrepriseViewService);
+  private router = inject(Router);
 
   loginEmail = '';
   loginMdp = '';
@@ -34,7 +35,9 @@ export class AppComponent {
       next: () => {
         this.loginEmail = '';
         this.loginMdp = '';
-        window.location.reload();
+        if (!this.router.url.startsWith('/profil')) {
+          window.location.reload();
+        }
       },
       error: (err) => {
         this.loginError = err.error?.error || 'Identifiants incorrects';

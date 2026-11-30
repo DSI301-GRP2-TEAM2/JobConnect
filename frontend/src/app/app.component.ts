@@ -44,4 +44,10 @@ export class AppComponent {
       }
     });
   }
+
+  confirmLogout(): void {
+    this.authService.logout();
+    this.authService.closeLogoutModal();
+    this.router.navigate(['/']);
+  }
 }

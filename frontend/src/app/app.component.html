@@ -19,7 +19,7 @@
       <div *ngIf="authService.currentUser && authService.currentToken" class="user-badge">
         <span class="avatar-circle">{{ getInitials() }}</span>
         <span class="user-fullname">{{ authService.currentUser.prenom || authService.currentUser.nom }}<ng-container *ngIf="authService.currentUser.prenom"> {{ authService.currentUser.nom[0] }}.</ng-container></span>
-        <button class="btn btn-outline btn-sm" (click)="authService.logout()">Déconnexion</button>
+        <button class="btn btn-outline btn-sm" (click)="authService.openLogoutModal()">Déconnexion</button>
       </div>
 
       <div *ngIf="!authService.currentUser || !authService.currentToken" class="auth-buttons">
@@ -51,6 +51,18 @@
       <p *ngIf="loginError" class="login-error">{{ loginError }}</p>
       <button type="submit" class="btn btn-primary login-btn">Se connecter</button>
     </form>
+  </div>
+</div>
+
+<div class="modal-overlay" [class.active]="authService.showLogoutModal">
+  <div class="modal-card">
+    <button class="modal-close" (click)="authService.closeLogoutModal()">&times;</button>
+    <h3 class="modal-title">Confirmation de déconnexion</h3>
+    <p class="logout-message">Voulez-vous vraiment vous déconnecter de JobConnect ? Vous devrez vous reconnecter pour accéder à nouveau à votre espace.</p>
+    <div class="logout-actions">
+      <button class="btn btn-outline" (click)="authService.closeLogoutModal()">Annuler</button>
+      <button class="btn btn-primary" (click)="confirmLogout()">Se déconnecter</button>
+    </div>
   </div>
 </div>
 

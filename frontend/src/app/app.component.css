@@ -18,3 +18,16 @@
   width: 100%;
   margin-top: 0.5rem;
 }
+
+.logout-message {
+  color: var(--text, #374151);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+}
+
+.logout-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}

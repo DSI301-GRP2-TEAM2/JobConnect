@@ -19,6 +19,7 @@ export class AuthService {
   currentUser: User | null = null;
   currentToken: string | null = null;
   showModal = false;
+  showLogoutModal = false;
   authState$ = new BehaviorSubject<User | null>(null);
 
   constructor(private http: HttpClient) {
@@ -84,5 +85,13 @@ export class AuthService {
 
   closeLoginModal(): void {
     this.showModal = false;
+  }
+
+  openLogoutModal(): void {
+    this.showLogoutModal = true;
+  }
+
+  closeLogoutModal(): void {
+    this.showLogoutModal = false;
   }
 }

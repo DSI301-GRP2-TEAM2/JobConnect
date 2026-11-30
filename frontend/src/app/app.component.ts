@@ -1,37 +1,25 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CatalogueComponent } from './components/catalogue/catalogue.component';
-import { ProfilComponent } from './components/profil/profil.component';
-import { OffreFormComponent } from './components/offre-form/offre-form.component';
-import { MesOffresComponent } from './components/mes-offres/mes-offres.component';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from './services/auth.service';
+import { EntrepriseViewService } from './services/entreprise-view.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, CatalogueComponent, ProfilComponent, OffreFormComponent, MesOffresComponent],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
 export class AppComponent {
-  currentView: 'offres' | 'profil' = 'offres';
-  companyView: 'list' | 'form' = 'list';
-  selectedOfferId: string | null = null;
+  authService = inject(AuthService);
+  entrepriseView = inject(EntrepriseViewService);
+  private router = inject(Router);
+
   loginEmail = '';
   loginMdp = '';
   loginError = '';
-
-  constructor(public authService: AuthService) {}
-
-  openOffer(id: string | null): void {
-    this.selectedOfferId = id;
-    this.companyView = 'form';
-  }
-
-  setView(view: 'offres' | 'profil'): void {
-    this.currentView = view;
-  }
 
   getInitials(): string {
     const user = this.authService.currentUser;
@@ -47,7 +35,7 @@ export class AppComponent {
       next: () => {
         this.loginEmail = '';
         this.loginMdp = '';
-        if (this.currentView !== 'profil') {
+        if (!this.router.url.startsWith('/profil')) {
           window.location.reload();
         }
       },

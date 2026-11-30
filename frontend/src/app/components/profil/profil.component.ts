@@ -37,21 +37,10 @@ export class ProfilComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    if (this.authService.isAuthenticated()) {
-      this.loadProfil();
-    } else {
-      const u = this.authService.currentUser;
-      if (u) {
-        this.profil.nom = u.nom || '';
-        this.profil.prenom = u.prenom || '';
-        this.profil.email = u.email || '';
-      }
-    }
-
     this.authSub = this.authService.authState$.subscribe((user) => {
       if (user && this.authService.isAuthenticated()) {
         this.loadProfil();
-      } else if (!user) {
+      } else {
         this.profil = {
           nom: '',
           prenom: '',

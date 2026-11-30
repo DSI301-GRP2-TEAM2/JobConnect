@@ -116,6 +116,23 @@ function validateRegisterCandidat(body) {
   return validateRegister({ ...body, role: "candidat" });
 }
 
+function validateRegisterEntreprise(body) {
+  if (body && typeof body === "object" && body.role !== undefined && body.role !== "entreprise") {
+    return { errors: ["Le rôle n'est pas autorisé pour cette route"] };
+  }
+
+  const result = validateRegister({ ...body, role: "entreprise" });
+
+  const secteurRenseigne = body && typeof body === "object" && isNonEmptyString(body.secteur);
+  if (secteurRenseigne) {
+    return result;
+  }
+
+  return {
+    errors: [...(result.errors || []), "secteur est obligatoire pour le rôle entreprise"],
+  };
+}
+
 function validateUpdateProfil(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { errors: ["Corps de requête invalide"] };
@@ -201,5 +218,6 @@ module.exports = {
   isValidPhone,
   validateRegister,
   validateRegisterCandidat,
+  validateRegisterEntreprise,
   validateUpdateProfil,
 };

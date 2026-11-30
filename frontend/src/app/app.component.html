@@ -25,6 +25,7 @@
       <div *ngIf="!authService.currentUser || !authService.currentToken" class="auth-buttons">
         <a routerLink="/register-candidat" class="btn btn-outline btn-sm">S'inscrire</a>
         <button class="btn btn-primary btn-sm" (click)="authService.openLoginModal()">Connexion</button>
+        <a routerLink="/register-entreprise" class="btn btn-outline btn-sm">Inscription Entreprise</a>
       </div>
     </div>
   </div>

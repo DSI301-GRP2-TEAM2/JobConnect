@@ -2,7 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { User, AuthResponse, RegisterCandidatPayload, RegisterCandidatResponse } from '../models/auth.model';
+import {
+  User,
+  AuthResponse,
+  RegisterCandidatPayload,
+  RegisterCandidatResponse,
+  RegisterEntreprisePayload,
+  RegisterEntrepriseResponse
+} from '../models/auth.model';
 
 @Injectable({
   providedIn: 'root'
@@ -50,6 +57,13 @@ export class AuthService {
         this.authState$.next(res.user);
       })
     );
+  }
+
+  registerEntreprise(payload: RegisterEntreprisePayload): Observable<RegisterEntrepriseResponse> {
+    return this.http.post<RegisterEntrepriseResponse>(`${this.apiUrl}/api/auth/register/entreprise`, {
+      ...payload,
+      nom: payload.nomEntreprise
+    });
   }
 
   registerCandidat(payload: RegisterCandidatPayload): Observable<RegisterCandidatResponse> {

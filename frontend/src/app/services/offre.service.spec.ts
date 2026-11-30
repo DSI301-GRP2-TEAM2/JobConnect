@@ -47,4 +47,26 @@ describe('OffreService', () => {
 
     expect(error).toHaveBeenCalledWith(jasmine.objectContaining({ status: 404, error: { error: 'Offre introuvable' } }));
   });
+
+  it('loads offer details by encoded id with bearer token', () => {
+    const offer = {
+      _id: 'offre/1',
+      titre: 'Développeur Angular',
+      description: 'Poste frontend',
+      missionsPrincipales: 'Développer des composants',
+      profilRecherche: 'Bac+3',
+      localisation: 'Tunis',
+      typeContrat: 'CDI',
+      dateCreation: '2026-01-01',
+      statut: 'publiee'
+    };
+    const result = jasmine.createSpy('offer detail');
+    service.getOffreById('offre/1').subscribe(result);
+
+    const request = http.expectOne({ method: 'GET', url: api + '/offres/offre%2F1' });
+    expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
+    request.flush(offer);
+
+    expect(result).toHaveBeenCalledWith(offer);
+  });
 });

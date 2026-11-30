@@ -7,16 +7,7 @@
     <link rel="stylesheet" href="/css/agent.css">
 </head>
 <body>
-    <header class="agent-header">
-        <nav class="agent-nav" aria-label="Navigation Agent">
-            <a href="/me" class="brand-title">JobConnect</a>
-            <ul class="nav-menu">
-                <li><a href="/agent/offres" class="nav-link">Offres en attente</a></li>
-                <li><a href="/agent/categories" class="nav-link">Catégories</a></li>
-            </ul>
-            <div class="agent-profile"><span>Agent Modérateur</span><span class="badge-agent">Agent</span></div>
-        </nav>
-    </header>
+    <%- include('partials/_header', { active: 'me' }) %>
 
     <main class="main-container">
         <div class="page-header">
@@ -41,5 +32,7 @@
             </article>
         </div>
     </main>
+
+    <%- include('partials/_logout-modal') %>
 </body>
 </html>

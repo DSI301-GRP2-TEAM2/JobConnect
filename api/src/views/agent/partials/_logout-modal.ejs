@@ -1,0 +1,23 @@
+<div id="logout-modal" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 class="modal-title">Confirmation de déconnexion</h2>
+      <p class="modal-subtitle">Voulez-vous vraiment vous déconnecter de JobConnect ? Vous devrez vous reconnecter pour accéder à nouveau à votre espace.</p>
+    </div>
+    <form method="POST" action="/logout">
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeLogoutModal()">Annuler</button>
+        <button type="submit" class="btn-primary">Se déconnecter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openLogoutModal() {
+    document.getElementById('logout-modal').classList.add('active');
+  }
+  function closeLogoutModal() {
+    document.getElementById('logout-modal').classList.remove('active');
+  }
+</script>

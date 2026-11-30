@@ -16,7 +16,7 @@ async function companyOffres(request, context) {
     if (!user || user.role !== 'entreprise' || user.statut !== 'actif') return { status: 403, jsonBody: { error: 'Compte entreprise non autorisé' } };
     const owner = { 'entreprise.id': user._id };
     if (!id) {
-      const offres = await Offer.find(owner).populate('categorie', 'libelle').sort({ dateCreation: -1 });
+          const offres = await Offer.find(owner).populate('categorie', 'libelle').sort({ _id: -1 });
       return { status: 200, jsonBody: { offres } };
     }
     if (request.method === 'PATCH') {

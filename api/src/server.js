@@ -7,6 +7,7 @@ const categoriesRoutes = require("./routes/categories.routes");
 const agentRoutes = require("./routes/agent.routes");
 const offresRoutes = require("./routes/offres.routes");
 const candidatsRoutes = require("./routes/candidats.routes");
+const agentAuthRoutes = require("./routes/agentAuth.routes"); // US-03: login/me EJS (Agent)
 
 const app = express();
 
@@ -29,6 +30,10 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+
+// US-03 : connexion EJS réservée aux Agents (login, /me)
+app.use(agentAuthRoutes);
+
 app.use(authRoutes);
 app.use(categoriesRoutes);
 app.use(agentRoutes);

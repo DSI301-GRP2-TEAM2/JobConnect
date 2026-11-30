@@ -157,7 +157,7 @@ async function loginHandler(request, context) {
       return { status: 403, jsonBody: { error: "Compte bloqué" } };
     }
 
-    const token = jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: user._id, role: user.role, email: user.email }, process.env.JWT_SECRET, {
       expiresIn: "1d",
     });
 

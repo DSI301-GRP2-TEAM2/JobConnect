@@ -75,8 +75,30 @@ function agentAuth(req, res, next) {
   }
 }
 
+// US-03 : retourne le JWT décodé si le cookie de session est valide ET que le rôle est Agent, sinon null.
+function getAgentSession(req) {
+  const token = getCookie(req, "token") || getCookie(req, "agent_token") || getCookie(req, "jwt");
+  if (!token || !process.env.JWT_SECRET) return null;
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    return String(decoded.role).toLowerCase() === "agent" ? decoded : null;
+  } catch {
+    return null;
+  }
+}
+
+// US-03 : pages EJS, redirige vers /login sans session Agent valide.
+function requireAgentSession(req, res, next) {
+  const session = getAgentSession(req);
+  if (!session) return res.redirect("/login");
+  req.user = session;
+  next();
+}
+
 module.exports = {
   authMiddleware,
   agentAuth,
   requireRole,
+  getAgentSession,
+  requireAgentSession,
 };

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { User, AuthResponse, RegisterCandidatPayload, RegisterCandidatResponse } from '../models/auth.model';
 
@@ -13,6 +13,7 @@ export class AuthService {
   currentToken: string | null = null;
   showModal = false;
   showEntrepriseModal = false;
+  authState$ = new BehaviorSubject<User | null>(null);
 
   constructor(private http: HttpClient) {
     this.loadToken();
@@ -24,6 +25,7 @@ export class AuthService {
     if (this.currentToken && u) {
       try {
         this.currentUser = JSON.parse(u);
+        this.authState$.next(this.currentUser);
       } catch {
         this.logout();
       }
@@ -46,11 +48,12 @@ export class AuthService {
         localStorage.setItem('jobconnect_token', res.token);
         localStorage.setItem('jobconnect_user', JSON.stringify(res.user));
         this.showModal = false;
+        this.authState$.next(res.user);
       })
     );
   }
 
-    registerEntreprise(data: { nomEntreprise: string; secteur?: string; siteWeb?: string; email: string; mdp: string }): Observable<unknown> {
+  registerEntreprise(data: { nomEntreprise: string; secteur?: string; siteWeb?: string; email: string; mdp: string }): Observable<unknown> {
     return this.http.post<unknown>(`${this.apiUrl}/api/auth/register/entreprise`, {
       nom: data.nomEntreprise,
       ...data
@@ -66,6 +69,7 @@ export class AuthService {
     this.currentUser = null;
     localStorage.removeItem('jobconnect_token');
     localStorage.removeItem('jobconnect_user');
+    this.authState$.next(null);
   }
 
   openLoginModal(): void {

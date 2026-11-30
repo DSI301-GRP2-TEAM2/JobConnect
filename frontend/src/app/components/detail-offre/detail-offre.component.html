@@ -1,0 +1,87 @@
+<section id="tab-detail">
+  <button class="back-link" (click)="onRetour()">← Retour aux offres</button>
+
+  <div *ngIf="loading" class="status-box">
+    Chargement du détail de l'offre...
+  </div>
+
+  <div *ngIf="error" class="error-box">
+    {{ error }}
+  </div>
+
+  <div class="detail-layout" *ngIf="!loading && offre">
+    <div class="detail-main-column">
+      <div class="detail-card header-card">
+        <div class="header-badges">
+          <span class="category-badge" *ngIf="offre.categorie?.libelle">{{ offre.categorie?.libelle }}</span>
+          <span class="contract-badge" *ngIf="getTypeContrat()">{{ getTypeContrat() }}</span>
+        </div>
+        <h1 class="detail-title">{{ offre.titre }}</h1>
+        <p class="detail-subtitle">
+          <span *ngIf="getEntrepriseNom()">{{ getEntrepriseNom() }}</span>
+          <span *ngIf="getLieu()"> · {{ getLieu() }}</span>
+          <span *ngIf="getTypeContrat()"> · {{ getTypeContrat() }}</span>
+        </p>
+      </div>
+
+      <div class="detail-card" *ngIf="offre.description || getMissionsRaw()">
+        <h3 class="section-title">Missions principales</h3>
+        <div class="section-divider"></div>
+        <div class="missions-content">
+          <p class="section-text" *ngIf="offre.description">{{ offre.description }}</p>
+          <ul class="missions-list" *ngIf="getMissions().length > 1">
+            <li *ngFor="let m of getMissions()">{{ m }}</li>
+          </ul>
+          <p class="section-text" *ngIf="getMissions().length === 1">
+            {{ getMissions()[0] }}
+          </p>
+        </div>
+      </div>
+
+      <div class="detail-card" *ngIf="getConditions() || offre.salaire">
+        <h3 class="section-title">Conditions &amp; Rémunération</h3>
+        <div class="section-divider"></div>
+        <p class="section-text" *ngIf="getConditions()">
+          {{ getConditions() }}
+        </p>
+        <p class="salary-line" *ngIf="offre.salaire">
+          <strong>Rémunération :</strong> {{ formatSalary(offre.salaire) }}
+        </p>
+      </div>
+
+      <div class="detail-card" *ngIf="getEntrepriseNom() || getEntrepriseSecteur() || getEntrepriseSiteWeb() || getEntrepriseEmail()">
+        <h3 class="section-title">À propos de l'entreprise</h3>
+        <div class="section-divider"></div>
+        <p class="section-text" *ngIf="getEntrepriseNom()">
+          <strong>{{ getEntrepriseNom() }}</strong><span *ngIf="getEntrepriseSecteur()"> — {{ getEntrepriseSecteur() }}</span>
+        </p>
+        <div class="company-extra-meta" *ngIf="getEntrepriseSiteWeb() || getEntrepriseEmail()">
+          <span *ngIf="getEntrepriseSiteWeb()">🌐 <a [href]="getEntrepriseSiteWeb()" target="_blank" rel="noopener noreferrer">{{ getEntrepriseSiteWeb() }}</a></span>
+          <span *ngIf="getEntrepriseEmail()">✉️ {{ getEntrepriseEmail() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="detail-sidebar">
+      <div class="sidebar-card">
+        <button class="btn-postuler" disabled>Postuler à cette offre</button>
+        <p class="postuler-unavailable-note">Postulation bientôt disponible (US-18)</p>
+        <div class="sidebar-divider"></div>
+        <ul class="sidebar-meta-list">
+          <li *ngIf="offre.dateCreation">
+            <span class="meta-label">Date de publication</span>
+            <span class="meta-value">{{ formatDate(offre.dateCreation) }}</span>
+          </li>
+          <li *ngIf="getTypeContrat()">
+            <span class="meta-label">Type de contrat</span>
+            <span class="meta-value">{{ getTypeContrat() }}</span>
+          </li>
+          <li *ngIf="getLieu()">
+            <span class="meta-label">Localisation</span>
+            <span class="meta-value">{{ getLieu() }}</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>

@@ -100,5 +100,10 @@ function validateRegisterCandidat(body) {
   }
   return validateRegister({ ...body, role: "candidat" });
 }
-
-module.exports = { validateRegister, validateRegisterCandidat };
+function validateRegisterEntreprise(body) {
+  if (body && typeof body === "object" && body.role !== undefined && body.role !== "entreprise") {
+    return { errors: ["Le rôle n'est pas autorisé pour cette route"] };
+  }
+  return validateRegister({ ...body, role: "entreprise" });
+}
+module.exports = { validateRegister, validateRegisterCandidat, validateRegisterEntreprise };

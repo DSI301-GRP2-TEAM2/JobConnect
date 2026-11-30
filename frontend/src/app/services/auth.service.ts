@@ -50,11 +50,10 @@ export class AuthService {
     );
   }
 
-  registerEntreprise(data: { nomEntreprise: string; secteur?: string; email: string; mdp: string }): Observable<unknown> {
-    return this.http.post<unknown>(`${this.apiUrl}/api/auth/register`, {
-      ...data,
+    registerEntreprise(data: { nomEntreprise: string; secteur?: string; siteWeb?: string; email: string; mdp: string }): Observable<unknown> {
+    return this.http.post<unknown>(`${this.apiUrl}/api/auth/register/entreprise`, {
       nom: data.nomEntreprise,
-      role: 'entreprise'
+      ...data
     });
   }
 

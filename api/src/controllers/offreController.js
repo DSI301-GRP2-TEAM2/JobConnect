@@ -7,8 +7,7 @@ async function getOffresEnAttente() {
   await connect();
   return Offer.find({ statut: "en_attente" })
     .populate("categorie", "libelle description")
-    .sort({ dateSoumission: -1, dateCreation: -1, _id: -1 });
-}
+    .sort({ _id: -1 });}
 
 async function getOffresEnAttenteHandler(request, context) {
   try {
@@ -26,8 +25,7 @@ async function getOffresPublieesHandler(request, context) {
 
     const offres = await Offer.find({ statut: "publiee" })
       .populate("categorie", "libelle description")
-      .sort({ dateCreation: -1 });
-
+      .sort({ _id: -1 });
     return {
       status: 200,
       jsonBody: offres,

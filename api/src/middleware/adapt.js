@@ -11,6 +11,7 @@ function adapt(handler) {
         body: req.body,
         params: req.params,
         query: req.query,
+        file: req.file,
         user: req.user,
         headers: req.headers,
         method: req.method,

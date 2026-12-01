@@ -29,6 +29,11 @@ export class ProfilComponent implements OnInit, OnDestroy {
   loading: boolean = false;
   successMessage: string = '';
   errorMessage: string = '';
+  cvUploading: boolean = false;
+  cvDeleting: boolean = false;
+  isDragOver: boolean = false;
+  cvErrorMessage: string = '';
+  cvErrorFilename: string = '';
   private authSub?: Subscription;
 
   constructor(
@@ -158,5 +163,122 @@ export class ProfilComponent implements OnInit, OnDestroy {
         }
       }
     });
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOver = true;
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOver = false;
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOver = false;
+
+    if (event.dataTransfer && event.dataTransfer.files.length > 0) {
+      this.handleFile(event.dataTransfer.files[0]);
+    }
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.handleFile(input.files[0]);
+      input.value = '';
+    }
+  }
+
+  handleFile(file: File): void {
+    this.cvErrorMessage = '';
+    this.cvErrorFilename = '';
+
+    const allowed = ['.pdf', '.docx'];
+    const parts = file.name.split('.');
+    const ext = parts.length > 1 ? '.' + parts.pop()!.toLowerCase() : '';
+    if (!allowed.includes(ext)) {
+      this.cvErrorFilename = file.name;
+      this.cvErrorMessage = 'Format non supporté. Veuillez utiliser un fichier PDF ou DOCX';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.cvErrorFilename = file.name;
+      this.cvErrorMessage = 'Le fichier dépasse la taille maximale autorisée (5 Mo)';
+      return;
+    }
+
+    if (!this.authService.isAuthenticated()) {
+      this.authService.openLoginModal();
+      return;
+    }
+
+    this.cvUploading = true;
+    this.profilService.uploadCv(file).subscribe({
+      next: (res) => {
+        this.cvUploading = false;
+        if (res.user) {
+          this.profil.cv = res.user.cv;
+          this.profil.cvNomOriginal = res.user.cvNomOriginal || file.name;
+          this.profil.cvTaille = res.user.cvTaille ?? file.size;
+          this.profil.cvDateUpload = res.user.cvDateUpload;
+        } else {
+          this.profil.cv = res.cv;
+          this.profil.cvNomOriginal = file.name;
+          this.profil.cvTaille = file.size;
+        }
+      },
+      error: (err) => {
+        this.cvUploading = false;
+        this.cvErrorFilename = file.name;
+        if (err.error?.errors && Array.isArray(err.error.errors)) {
+          this.cvErrorMessage = err.error.errors[0];
+        } else {
+          this.cvErrorMessage = err.error?.error || 'Erreur lors du téléversement du CV';
+        }
+      }
+    });
+  }
+
+  deleteCv(): void {
+    if (!this.authService.isAuthenticated()) return;
+    this.cvDeleting = true;
+    this.profilService.deleteCv().subscribe({
+      next: () => {
+        this.cvDeleting = false;
+        this.profil.cv = undefined;
+        this.profil.cvNomOriginal = undefined;
+        this.profil.cvTaille = undefined;
+        this.profil.cvDateUpload = undefined;
+        this.cvErrorMessage = '';
+      },
+      error: (err) => {
+        this.cvDeleting = false;
+        this.cvErrorMessage = err.error?.error || 'Erreur lors de la suppression du CV';
+      }
+    });
+  }
+
+  getCvFilename(): string {
+    if (this.profil.cvNomOriginal) return this.profil.cvNomOriginal;
+    if (this.profil.cv) {
+      const parts = this.profil.cv.split('/');
+      return parts[parts.length - 1];
+    }
+    return '';
+  }
+
+  formatFileSize(bytes?: number): string {
+    if (!bytes || bytes <= 0) return '';
+    if (bytes >= 1024 * 1024) {
+      return (bytes / (1024 * 1024)).toFixed(1) + ' Mo';
+    }
+    return Math.round(bytes / 1024) + ' Ko';
   }
 }

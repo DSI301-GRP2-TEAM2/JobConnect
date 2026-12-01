@@ -1,4 +1,12 @@
+const path = require("path");
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_CV_EXTS = [".pdf", ".docx"];
+const ALLOWED_CV_MIMES = [
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+];
+const MAX_CV_SIZE = 5 * 1024 * 1024;
 
 const ROLE_FIELDS = {
   candidat: {
@@ -132,7 +140,6 @@ function validateRegisterEntreprise(body) {
     errors: [...(result.errors || []), "secteur est obligatoire pour le rôle entreprise"],
   };
 }
-
 function validateUpdateProfil(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { errors: ["Corps de requête invalide"] };
@@ -214,10 +221,34 @@ function validateUpdateProfil(body) {
   return { data };
 }
 
+function validateCvFile(file) {
+  if (!file) {
+    return { errors: ["Aucun fichier fourni"] };
+  }
+
+  const originalname = file.originalname || file.name || "";
+  const ext = path.extname(originalname).toLowerCase();
+
+  if (!ALLOWED_CV_EXTS.includes(ext)) {
+    return { errors: ["Format non supporté. Veuillez utiliser un fichier PDF ou DOCX"] };
+  }
+
+  if (file.mimetype && !ALLOWED_CV_MIMES.includes(file.mimetype.toLowerCase())) {
+    return { errors: ["Format non supporté. Veuillez utiliser un fichier PDF ou DOCX"] };
+  }
+
+  if (file.size !== undefined && file.size > MAX_CV_SIZE) {
+    return { errors: ["Le fichier dépasse la taille maximale autorisée (5 Mo)"] };
+  }
+
+  return { valid: true };
+}
+
 module.exports = {
   isValidPhone,
   validateRegister,
   validateRegisterCandidat,
   validateRegisterEntreprise,
   validateUpdateProfil,
+  validateCvFile,
 };

@@ -73,9 +73,9 @@ jobs:
         run: npm run coverage
   
   # 3. DEPLOY
+    # 3. DEPLOY
   deploy:
     needs: test
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
@@ -89,7 +89,17 @@ jobs:
         working-directory: api
         run: npm ci --omit=dev
 
-      - name: Deploy to Azure App Service
+      - name: Deploy to Azure Staging
+        if: github.event_name == 'pull_request'
+        id: staging-deploy
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: jobconnect-team2-api-staging
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_STAGING }}
+          package: api
+
+      - name: Deploy to Azure Production
+        if: github.ref == 'refs/heads/main'
         id: azure-deploy
         uses: azure/webapps-deploy@v3
         with:
@@ -97,7 +107,12 @@ jobs:
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           package: api
 
-      - name: Verify deployment
+      - name: Verify staging deployment
+        if: github.event_name == 'pull_request'
+        run: |
+          curl --fail --retry 10 --retry-delay 10 --retry-all-errors "${{ steps.staging-deploy.outputs.webapp-url }}/api/health"
+
+      - name: Verify production deployment
+        if: github.ref == 'refs/heads/main'
         run: |
           curl --fail --retry 10 --retry-delay 10 --retry-all-errors "${{ steps.azure-deploy.outputs.webapp-url }}/api/health"
-

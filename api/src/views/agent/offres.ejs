@@ -8,19 +8,7 @@
 </head>
 <body>
 
-  <header class="agent-header">
-    <nav class="agent-nav">
-      <a href="/agent/offres" class="brand-title">JobConnect</a>
-      <ul class="nav-menu">
-        <li><a href="/agent/offres" class="nav-link active">Offres en attente</a></li>
-        <li><a href="/agent/categories" class="nav-link">Catégories</a></li>
-      </ul>
-      <div class="agent-profile">
-        <span>Agent Modérateur</span>
-        <span class="badge-agent">Agent</span>
-      </div>
-    </nav>
-  </header>
+  <%- include('partials/_header', { active: 'offres' }) %>
 
   <main class="main-container">
 
@@ -99,6 +87,8 @@
       </form>
     </div>
   </div>
+
+  <%- include('partials/_logout-modal') %>
 
   <script>
     function openRejectModal(id) {

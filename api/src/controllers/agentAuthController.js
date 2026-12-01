@@ -8,6 +8,14 @@ const context = {
 const MESSAGE_AGENT_SEUL =
   "Accès réservé aux agents. Candidats et entreprises : connectez-vous depuis le site JobConnect.";
 
+function cookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+  };
+}
+
 function renderLogin(req, res) {
   res.render("agent/login", { error: null });
 }
@@ -31,9 +39,7 @@ async function submitLogin(req, res) {
     }
 
     res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      ...cookieOptions(),
       maxAge: 24 * 60 * 60 * 1000,
     });
 
@@ -48,4 +54,12 @@ function renderMe(req, res) {
   res.render("agent/me", { user: req.user });
 }
 
-module.exports = { renderLogin, submitLogin, renderMe };
+function logout(req, res) {
+  ["token", "agent_token", "jwt"].forEach((name) => {
+    res.clearCookie(name, cookieOptions());
+  });
+  res.set("Cache-Control", "no-store");
+  return res.redirect("/login");
+}
+
+module.exports = { renderLogin, submitLogin, renderMe, logout };

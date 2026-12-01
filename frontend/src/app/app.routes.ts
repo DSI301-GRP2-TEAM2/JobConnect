@@ -8,8 +8,7 @@ import { roleGuard } from './guards/role.guard';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent, title: 'JobConnect' },
-  { path: 'offres/:id', component: DetailOffreComponent, title: "Détail de l'offre" },
-  { path: 'profil', component: ProfilComponent, canActivate: [roleGuard('candidat')], title: 'Mon profil - JobConnect' },
+{ path: 'offres/:id', component: DetailOffreComponent, canActivate: [roleGuard('candidat')], title: "Détail de l'offre" },  { path: 'profil', component: ProfilComponent, canActivate: [roleGuard('candidat')], title: 'Mon profil - JobConnect' },
   { path: 'register-candidat', component: CandidatRegisterComponent, title: 'Inscription - Candidat' },
   { path: 'register-entreprise', component: EntrepriseRegisterComponent, title: 'Inscription - Entreprise' },
   { path: '**', redirectTo: '' }

@@ -36,6 +36,8 @@ function requireRole(...allowedRoles) {
   };
 }
 
+const authorizeRoles = requireRole;
+
 function getCookie(req, name) {
   const cookieHeader = req.headers.cookie;
   if (!cookieHeader) return null;
@@ -99,6 +101,7 @@ module.exports = {
   authMiddleware,
   agentAuth,
   requireRole,
+  authorizeRoles,
   getAgentSession,
   requireAgentSession,
 };

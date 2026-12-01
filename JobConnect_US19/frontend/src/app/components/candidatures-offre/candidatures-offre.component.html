@@ -1,0 +1,81 @@
+<section class="page-section">
+  <nav class="breadcrumb" aria-label="Fil d'Ariane">
+    <a routerLink="/" class="breadcrumb-link">Mes offres</a>
+    <span class="breadcrumb-sep">&gt;</span>
+    <span class="breadcrumb-current">{{ offre?.titre || 'Offre' }}</span>
+  </nav>
+
+  <div class="page-header">
+    <div class="title-block">
+      <span class="title-accent"></span>
+      <h1>Candidatures reçues : {{ offre?.titre || 'Chargement…' }}</h1>
+    </div>
+
+    <div class="header-actions" *ngIf="!loading && candidatures.length > 0">
+      <button type="button" class="btn btn-outline btn-sm" (click)="exportCsv()">Exporter CSV</button>
+    </div>
+  </div>
+
+  <div class="filter-bar" *ngIf="!loading && !error && candidatures.length > 0">
+    <button
+      *ngFor="let f of filters"
+      type="button"
+      class="filter-pill"
+      [class.active]="selectedStatut === f.value"
+      (click)="selectedStatut = f.value">
+      {{ f.label }}
+    </button>
+  </div>
+
+  <div class="state-box" *ngIf="loading">Chargement des candidatures…</div>
+
+  <div class="state-box error-box" role="alert" *ngIf="error">
+    <span>{{ error }}</span>
+    <button type="button" class="btn btn-outline btn-sm" (click)="load()">Réessayer</button>
+  </div>
+
+  <div class="state-box" *ngIf="!loading && !error && candidatures.length === 0">
+    Aucune candidature reçue pour cette offre pour le moment.
+  </div>
+
+  <div class="state-box" *ngIf="!loading && !error && candidatures.length > 0 && filteredCandidatures.length === 0">
+    Aucune candidature ne correspond à ce statut.
+  </div>
+
+  <div class="table-card" *ngIf="!loading && !error && filteredCandidatures.length > 0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Candidat</th>
+          <th>Date de candidature</th>
+          <th>Statut</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of filteredCandidatures">
+          <td>
+            <div class="candidate-cell">
+              <span class="avatar-sm">{{ getInitials(c) }}</span>
+              <div>
+                <div class="candidate-name">{{ getFullName(c) }}</div>
+                <div class="candidate-email" *ngIf="getCandidat(c)?.email">{{ getCandidat(c)?.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-muted">{{ c.datePostulation | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <span class="status-badge" [ngClass]="'status-' + c.statut">
+              {{ statutLabel(c.statut) }}
+            </span>
+          </td>
+          <td class="col-actions">
+            <a [routerLink]="['/entreprise/candidatures', c._id]" class="btn btn-outline btn-sm">
+              Voir le dossier
+            </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

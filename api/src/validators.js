@@ -1,12 +1,10 @@
 const path = require("path");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ALLOWED_CV_EXTS = [".pdf", ".docx", ".doc"];
+const ALLOWED_CV_EXTS = [".pdf", ".docx"];
 const ALLOWED_CV_MIMES = [
   "application/pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/msword",
-  "application/octet-stream",
 ];
 const MAX_CV_SIZE = 5 * 1024 * 1024;
 

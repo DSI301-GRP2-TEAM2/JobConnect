@@ -199,7 +199,7 @@ export class ProfilComponent implements OnInit, OnDestroy {
     this.cvErrorMessage = '';
     this.cvErrorFilename = '';
 
-    const allowed = ['.pdf', '.docx', '.doc'];
+    const allowed = ['.pdf', '.docx'];
     const parts = file.name.split('.');
     const ext = parts.length > 1 ? '.' + parts.pop()!.toLowerCase() : '';
     if (!allowed.includes(ext)) {

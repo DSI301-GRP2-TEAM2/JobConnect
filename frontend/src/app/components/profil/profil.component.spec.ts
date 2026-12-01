@@ -144,6 +144,13 @@ describe('ProfilComponent', () => {
     http.expectNone(api + '/cv');
     expect(page.querySelector('.cv-status-error')?.textContent).toContain('portfolio.png');
     expect(page.querySelector('.cv-status-error')?.textContent).toContain('Format non supporté');
+
+    const badDoc = new File(['doc'], 'ancien.doc', { type: 'application/msword' });
+    fixture.componentInstance.handleFile(badDoc);
+    fixture.detectChanges();
+
+    http.expectNone(api + '/cv');
+    expect(page.querySelector('.cv-status-error')?.textContent).toContain('ancien.doc');
   });
 
   it('uploads a valid PDF CV and deletes it when Supprimer is clicked', () => {

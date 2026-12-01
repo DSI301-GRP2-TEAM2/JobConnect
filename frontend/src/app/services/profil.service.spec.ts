@@ -59,4 +59,30 @@ describe('ProfilService', () => {
 
     expect(result).toHaveBeenCalledWith(response);
   });
+
+  it('uploads a CV file with bearer token', () => {
+    const file = new File(['%PDF-1.4'], 'cv_sarah.pdf', { type: 'application/pdf' });
+    const response = { message: 'CV téléversé avec succès', cv: '/uploads/cv-1.pdf' };
+    const result = jasmine.createSpy('upload');
+    service.uploadCv(file).subscribe(result);
+
+    const req = http.expectOne({ method: 'POST', url: api + '/cv' });
+    expect(req.request.headers.get('Authorization')).toBe('Bearer candidate-token');
+    expect(req.request.body instanceof FormData).toBeTrue();
+    req.flush(response);
+
+    expect(result).toHaveBeenCalledWith(response);
+  });
+
+  it('deletes the candidate CV with bearer token', () => {
+    const response = { message: 'CV supprimé avec succès' };
+    const result = jasmine.createSpy('delete');
+    service.deleteCv().subscribe(result);
+
+    const req = http.expectOne({ method: 'DELETE', url: api + '/cv' });
+    expect(req.request.headers.get('Authorization')).toBe('Bearer candidate-token');
+    req.flush(response);
+
+    expect(result).toHaveBeenCalledWith(response);
+  });
 });

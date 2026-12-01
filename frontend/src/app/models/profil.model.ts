@@ -10,9 +10,18 @@ export interface ProfilCandidat {
   competences?: string[];
   bio?: string;
   cv?: string;
+  cvNomOriginal?: string;
+  cvTaille?: number;
+  cvDateUpload?: string;
 }
 
 export interface UpdateProfilResponse {
   message: string;
   user: ProfilCandidat;
+}
+
+export interface UploadCvResponse {
+  message: string;
+  cv?: string;
+  user?: ProfilCandidat;
 }

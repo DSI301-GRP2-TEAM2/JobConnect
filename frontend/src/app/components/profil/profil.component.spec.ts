@@ -122,4 +122,77 @@ describe('ProfilComponent', () => {
 
     expect(page.querySelector('.alert-success')?.textContent).toContain('Profil mis à jour avec succès');
   });
+
+  it('rejects unsupported CV format client-side without calling the API', () => {
+    auth.currentToken = 'candidate-token';
+    auth.currentUser = { _id: '1', nom: 'Jérôme', prenom: 'Sarah', email: 'sarah@test.com', role: 'candidat' };
+    auth.authState$.next(auth.currentUser);
+    fixture.detectChanges();
+
+    http.expectOne({ method: 'GET', url: api }).flush({
+      nom: 'Jérôme',
+      prenom: 'Sarah',
+      email: 'sarah@test.com',
+      competences: []
+    });
+    fixture.detectChanges();
+
+    const badFile = new File(['img'], 'portfolio.png', { type: 'image/png' });
+    fixture.componentInstance.handleFile(badFile);
+    fixture.detectChanges();
+
+    http.expectNone(api + '/cv');
+    expect(page.querySelector('.cv-status-error')?.textContent).toContain('portfolio.png');
+    expect(page.querySelector('.cv-status-error')?.textContent).toContain('Format non supporté');
+
+    const badDoc = new File(['doc'], 'ancien.doc', { type: 'application/msword' });
+    fixture.componentInstance.handleFile(badDoc);
+    fixture.detectChanges();
+
+    http.expectNone(api + '/cv');
+    expect(page.querySelector('.cv-status-error')?.textContent).toContain('ancien.doc');
+  });
+
+  it('uploads a valid PDF CV and deletes it when Supprimer is clicked', () => {
+    auth.currentToken = 'candidate-token';
+    auth.currentUser = { _id: '1', nom: 'Jérôme', prenom: 'Sarah', email: 'sarah@test.com', role: 'candidat' };
+    auth.authState$.next(auth.currentUser);
+    fixture.detectChanges();
+
+    http.expectOne({ method: 'GET', url: api }).flush({
+      nom: 'Jérôme',
+      prenom: 'Sarah',
+      email: 'sarah@test.com',
+      competences: []
+    });
+    fixture.detectChanges();
+
+    const pdfFile = new File(['%PDF'], 'CV_Sarah_Jerome.pdf', { type: 'application/pdf' });
+    fixture.componentInstance.handleFile(pdfFile);
+
+    const postReq = http.expectOne({ method: 'POST', url: api + '/cv' });
+    postReq.flush({
+      message: 'CV téléversé avec succès',
+      cv: '/uploads/cv-123.pdf',
+      user: {
+        nom: 'Jérôme',
+        prenom: 'Sarah',
+        email: 'sarah@test.com',
+        cv: '/uploads/cv-123.pdf',
+        cvNomOriginal: 'CV_Sarah_Jerome.pdf',
+        cvTaille: 2457600
+      }
+    });
+    fixture.detectChanges();
+
+    expect(page.querySelector('.cv-status-success')?.textContent).toContain('CV_Sarah_Jerome.pdf');
+    expect(page.querySelector('.cv-status-success')?.textContent).toContain('Importé avec succès');
+
+    page.querySelector<HTMLButtonElement>('.btn-delete-link')!.click();
+    const delReq = http.expectOne({ method: 'DELETE', url: api + '/cv' });
+    delReq.flush({ message: 'CV supprimé avec succès' });
+    fixture.detectChanges();
+
+    expect(page.querySelector('.cv-status-success')).toBeNull();
+  });
 });

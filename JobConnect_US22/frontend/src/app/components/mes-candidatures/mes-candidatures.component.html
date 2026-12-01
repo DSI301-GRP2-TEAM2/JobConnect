@@ -1,0 +1,78 @@
+<section class="page-section">
+  <div class="page-header">
+    <h1>Mes candidatures</h1>
+    <p class="subtitle">Suivez l'état d'avancement de vos démarches de recrutement.</p>
+  </div>
+
+  <div class="state-box" *ngIf="!authService.isAuthenticated()">
+    <span>Connectez-vous avec un compte candidat pour consulter vos candidatures.</span>
+    <button type="button" class="btn btn-primary btn-sm" (click)="authService.openLoginModal()">
+      Se connecter
+    </button>
+  </div>
+
+  <ng-container *ngIf="authService.isAuthenticated()">
+    <div class="filter-bar" *ngIf="!loading && !error && candidatures.length > 0">
+      <button
+        *ngFor="let f of filters"
+        type="button"
+        class="filter-pill"
+        [class.active]="selectedStatut === f.value"
+        (click)="selectedStatut = f.value">
+        {{ f.label }}
+      </button>
+    </div>
+
+    <div class="state-box" *ngIf="loading">Chargement de vos candidatures…</div>
+
+    <div class="state-box error-box" role="alert" *ngIf="error">
+      <span>{{ error }}</span>
+      <button type="button" class="btn btn-outline btn-sm" (click)="load()">Réessayer</button>
+    </div>
+
+    <div class="state-box" *ngIf="!loading && !error && candidatures.length === 0">
+      <span>Vous n'avez encore postulé à aucune offre.</span>
+      <a routerLink="/" class="btn btn-primary btn-sm">Parcourir les offres</a>
+    </div>
+
+    <div class="state-box" *ngIf="!loading && !error && candidatures.length > 0 && filteredCandidatures.length === 0">
+      Aucune candidature pour ce statut.
+    </div>
+
+    <div class="table-card" *ngIf="!loading && !error && filteredCandidatures.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Offre</th>
+            <th>Entreprise</th>
+            <th>Lieu</th>
+            <th>Date d'envoi</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of filteredCandidatures">
+            <td>
+              <a
+                *ngIf="getOffre(c)"
+                [routerLink]="['/offres', getOffre(c)!._id]"
+                class="offer-link">
+                {{ getOffre(c)?.titre }}
+              </a>
+              <span *ngIf="!getOffre(c)" class="text-muted">Offre indisponible</span>
+              <div class="offer-meta" *ngIf="getOffre(c)?.typeContrat">{{ getOffre(c)?.typeContrat }}</div>
+            </td>
+            <td>{{ getOffre(c)?.entreprise?.nomEntreprise || '—' }}</td>
+            <td class="text-muted">{{ getOffre(c)?.lieu || getOffre(c)?.localisation || '—' }}</td>
+            <td class="text-muted">{{ c.datePostulation | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="'status-' + c.statut">
+                {{ statutLabel(c.statut) }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+</section>

@@ -1,0 +1,121 @@
+<section class="dossier-page">
+  <div class="top-bar">
+    <a
+      *ngIf="offre"
+      [routerLink]="['/entreprise/offres', offre._id, 'candidatures']"
+      class="btn btn-outline btn-sm">
+      ← Retour aux candidatures
+    </a>
+    <a *ngIf="!offre" routerLink="/" class="btn btn-outline btn-sm">← Retour à mes offres</a>
+  </div>
+
+  <div class="state-box" *ngIf="loading">Chargement du dossier…</div>
+
+  <div class="state-box error-box" role="alert" *ngIf="error && !dossier">
+    <span>{{ error }}</span>
+    <button type="button" class="btn btn-outline btn-sm" (click)="load()">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!loading && dossier">
+    <div class="dossier-header">
+      <div class="title-block">
+        <span class="title-accent"></span>
+        <h1>Dossier de candidature : {{ fullName }}</h1>
+      </div>
+      <span class="poste-badge" *ngIf="offre">Poste : {{ offre.titre }}</span>
+    </div>
+
+    <div class="dossier-grid">
+      <div class="dossier-main">
+        <article class="panel">
+          <div class="profile-head">
+            <span class="avatar-lg">{{ initials }}</span>
+            <div>
+              <h2>{{ fullName }}</h2>
+              <p class="subtitle">Candidature soumise le {{ dossier.datePostulation | date:'dd/MM/yyyy' }}</p>
+              <p class="subtitle" *ngIf="candidat?.titre">{{ candidat?.titre }}</p>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="info-grid">
+            <div class="info-tile">
+              <span class="info-label">E-mail</span>
+              <span class="info-value">{{ candidat?.email || 'Non renseigné' }}</span>
+            </div>
+            <div class="info-tile">
+              <span class="info-label">Téléphone</span>
+              <span class="info-value">{{ candidat?.telephone || 'Non renseigné' }}</span>
+            </div>
+            <div class="info-tile info-wide">
+              <span class="info-label">Ville</span>
+              <span class="info-value">{{ candidat?.ville || candidat?.adresse || 'Non renseignée' }}</span>
+            </div>
+          </div>
+
+          <div class="skills-block" *ngIf="candidat?.competences?.length">
+            <span class="info-label">Compétences clés</span>
+            <div class="skills-list">
+              <span class="skill-tag" *ngFor="let comp of candidat?.competences">{{ comp }}</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h3>CV du candidat</h3>
+            <span class="text-muted">Document</span>
+          </div>
+          <hr class="divider" />
+          <div class="cv-row" *ngIf="cvUrl; else noCv">
+            <div class="cv-info">
+              <span class="pdf-badge">CV</span>
+              <span class="cv-name">{{ cvUrl }}</span>
+            </div>
+            <a [href]="cvUrl" target="_blank" rel="noopener noreferrer" download class="btn btn-outline btn-sm">
+              Télécharger
+            </a>
+          </div>
+          <ng-template #noCv>
+            <p class="text-muted">Aucun CV joint à ce dossier.</p>
+          </ng-template>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h3>Lettre de motivation</h3>
+          </div>
+          <hr class="divider" />
+          <div class="motivation-box">
+            {{ dossier.lettreMotivation || 'Aucune lettre de motivation fournie.' }}
+          </div>
+        </article>
+      </div>
+
+      <aside class="dossier-sidebar">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Statut de la candidature</h3>
+          </div>
+          <hr class="divider" />
+
+          <div class="current-status">
+            <span class="info-label">Statut actuel</span>
+            <span class="status-badge" [ngClass]="'status-' + dossier.statut">
+              {{ statutLabel(dossier.statut) }}
+            </span>
+          </div>
+
+          <div class="history">
+            <span class="info-label">Suivi</span>
+            <ul>
+              <li>{{ dossier.datePostulation | date:'dd/MM/yyyy' }} — Candidature envoyée</li>
+              <li>Statut actuel : <strong>{{ statutLabel(dossier.statut) }}</strong></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </ng-container>
+</section>

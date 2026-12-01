@@ -8,7 +8,6 @@ const offerSchema = new mongoose.Schema(
     typeContrat: { type: String, trim: true },
     missionsPrincipales: { type: String, trim: true },
     profilRecherche: { type: String, trim: true },
-    // Retained for offers created before the field was renamed.
     exigencesCandidat: { type: String, trim: true },
     salaire: Number,
     dateCreation: { type: Date, default: Date.now },
@@ -30,6 +29,11 @@ const offerSchema = new mongoose.Schema(
   },
   { collection: "offres" }
 );
+
+
+offerSchema.index({ dateCreation: 1 });
+offerSchema.index({ dateSoumission: 1 });
+offerSchema.index({ dateSoumission: 1, dateCreation: 1, _id: 1 });
 
 offerSchema.set("toJSON", {
   transform(doc, ret) {

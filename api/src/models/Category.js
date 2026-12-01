@@ -10,5 +10,8 @@ const categorySchema = new mongoose.Schema(
 
 categorySchema.index({ libelle: 1 }, { unique: true, collation: { locale: "fr", strength: 2 }, name: "unique_libelle_fr" });
 
+categorySchema.index({ libelle: 1 });
+categorySchema.index({ libelle: 1, _id: 1 });
+
 module.exports =
   mongoose.models.Category || mongoose.model("Category", categorySchema);

@@ -4,8 +4,17 @@ export interface Categorie {
   description?: string;
 }
 
+export interface EntrepriseDetail {
+  _id?: string;
+  nom?: string;
+  nomEntreprise?: string;
+  email?: string;
+  siteWeb?: string;
+  secteur?: string;
+}
+
 export interface EntrepriseOffre {
-  id: string;
+  id: string | EntrepriseDetail;
   nomEntreprise: string;
 }
 
@@ -21,5 +30,17 @@ export interface Offre {
   lieu?: string;
   localisation?: string;
   typeContrat?: string;
+  missionsPrincipales?: string;
+  profilRecherche?: string;
   motifRefus?: string;
+}
+
+export interface OffreDraft extends Pick<Offre, 'titre' | 'description' | 'localisation' | 'typeContrat' | 'missionsPrincipales' | 'profilRecherche'> {
+  categorie: string;
+  salaire?: number;
+}
+
+export interface OffreCreee extends OffreDraft {
+  id: string;
+  statut: string;
 }

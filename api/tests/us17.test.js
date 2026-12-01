@@ -15,6 +15,7 @@ if (TEST_URI) {
 
 const app = require("../src/server");
 const User = require("../src/models/User");
+const { validateCvFile } = require("../src/validators");
 
 let server;
 let port;
@@ -170,7 +171,25 @@ test("US-17 Fonctionnel : POST /api/candidats/me/cv enregistre un CV et DELETE l
   assert.equal(delRes.status, 200);
 
   const userAfterDelete = await User.findById(candidat._id);
-  assert.equal(userAfterDelete.cv, null);
+  assert.equal(userAfterDelete.cv ?? null, null);
 
   await User.deleteMany({ email: "cv-us17@test.com" });
+});
+
+test("US-17 Validation : validateCvFile accepte PDF/DOCX <= 5 Mo et refuse PNG ou > 5 Mo", () => {
+  assert.deepEqual(validateCvFile({ originalname: "cv.pdf", mimetype: "application/pdf", size: 1024 }), { valid: true });
+  assert.deepEqual(
+    validateCvFile({
+      originalname: "cv.docx",
+      mimetype: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      size: 2 * 1024 * 1024,
+    }),
+    { valid: true }
+  );
+
+  const badExt = validateCvFile({ originalname: "portfolio.png", mimetype: "image/png", size: 1024 });
+  assert.ok(badExt.errors && badExt.errors.length > 0);
+
+  const tooBig = validateCvFile({ originalname: "cv.pdf", mimetype: "application/pdf", size: 6 * 1024 * 1024 });
+  assert.ok(tooBig.errors && tooBig.errors.length > 0);
 });

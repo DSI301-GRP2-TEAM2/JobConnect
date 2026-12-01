@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { OffreService } from '../../services/offre.service';
 import { AuthService } from '../../services/auth.service';
@@ -12,6 +12,8 @@ import { Offre } from '../../models/offre.model';
   styleUrls: ['./catalogue.component.css']
 })
 export class CatalogueComponent implements OnInit {
+  @Output() selectOffre = new EventEmitter<string>();
+
   allOffres: Offre[] = [];
   pagedOffres: Offre[] = [];
   currentPage = 1;
@@ -20,12 +22,11 @@ export class CatalogueComponent implements OnInit {
   pages: number[] = [];
   loading = false;
   error = '';
-  selectedOffre: Offre | null = null;
 
   constructor(
     private offreService: OffreService,
     public authService: AuthService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     if (this.authService.isAuthenticated()) {
@@ -79,12 +80,8 @@ export class CatalogueComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  voirOffre(offre: Offre): void {
-    this.selectedOffre = offre;
-  }
-
-  fermerApercu(): void {
-    this.selectedOffre = null;
+  voirDetail(id: string): void {
+    this.selectOffre.emit(id);
   }
 
   formatSalary(salaire?: number): string {

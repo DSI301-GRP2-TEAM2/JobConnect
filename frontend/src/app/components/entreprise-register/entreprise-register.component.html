@@ -1,0 +1,84 @@
+<div class="auth-page">
+  <section class="auth-card">
+
+    <div class="auth-head">
+      <span class="jc-badge">JC</span>
+      <span class="title">Inscription Entreprise</span>
+    </div>
+
+    <div *ngIf="successMsg()" class="success-block">
+      <p class="form-success">{{ successMsg() }}</p>
+      <button type="button" class="btn btn-primary full-btn" (click)="goToLogin()">Se connecter</button>
+    </div>
+
+    <form *ngIf="!successMsg()" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-group">
+        <label for="nomEntreprise">Nom de l'entreprise *</label>
+        <input id="nomEntreprise" type="text" class="form-control" formControlName="nomEntreprise" placeholder="TechCorp Solutions" />
+        <p class="field-error" *ngIf="form.get('nomEntreprise')?.touched && form.get('nomEntreprise')?.errors?.['required']">
+          Le nom de l'entreprise est obligatoire.
+        </p>
+        <p class="field-error" *ngIf="form.get('nomEntreprise')?.touched && form.get('nomEntreprise')?.errors?.['pattern']">
+          Le nom de l'entreprise ne peut pas contenir uniquement des espaces.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label for="secteur">Secteur d'activité *</label>
+        <select id="secteur" class="form-control" formControlName="secteur">
+          <option value="">-- Choisir un secteur --</option>
+          <option *ngFor="let s of secteurs" [value]="s">{{ s }}</option>
+        </select>
+        <p class="field-error" *ngIf="form.get('secteur')?.touched && form.get('secteur')?.errors?.['required']">
+          Le secteur d'activité est obligatoire.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label for="email">E-mail professionnel *</label>
+        <input id="email" type="email" class="form-control" formControlName="email" placeholder="rh@techcorp.fr" />
+        <p class="field-error" *ngIf="form.get('email')?.touched && form.get('email')?.errors?.['email']">
+          Format d'e-mail invalide.
+        </p>
+        <p class="field-error" *ngIf="form.get('email')?.touched && form.get('email')?.errors?.['required']">
+          L'e-mail est obligatoire.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label for="mdp">Mot de passe *</label>
+        <input id="mdp" type="password" class="form-control" formControlName="mdp" placeholder="securepass2023" />
+        <p class="field-error" *ngIf="form.get('mdp')?.touched && form.get('mdp')?.errors?.['required']">
+          Le mot de passe est obligatoire.
+        </p>
+        <p class="field-error" *ngIf="form.get('mdp')?.touched && form.get('mdp')?.errors?.['minlength']">
+          Au moins 8 caractères.
+        </p>
+        <p class="field-error" *ngIf="form.get('mdp')?.touched && form.get('mdp')?.errors?.['maxlength']">
+          72 caractères maximum.
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label for="mdpConfirmation">Confirmation du mot de passe *</label>
+        <input id="mdpConfirmation" type="password" class="form-control" formControlName="mdpConfirmation" placeholder="securepass2023" />
+        <p class="field-error" *ngIf="form.get('mdpConfirmation')?.touched && form.get('mdpConfirmation')?.errors?.['required']">
+          La confirmation est obligatoire.
+        </p>
+      </div>
+
+      <button type="submit" class="btn btn-primary full-btn" [disabled]="submitting()">
+        {{ submitting() ? 'Création...' : 'Créer le compte entreprise' }}
+      </button>
+    </form>
+
+    <p class="field-error" *ngIf="errorMsg()">{{ errorMsg() }}</p>
+
+    <hr *ngIf="!successMsg()" />
+
+    <div class="auth-foot" *ngIf="!successMsg()">
+      <button type="button" class="link-button red-link" (click)="goToLogin()">Déjà inscrit ? Se connecter</button>
+    </div>
+
+  </section>
+</div>

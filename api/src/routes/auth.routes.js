@@ -1,11 +1,12 @@
 const express = require("express");
-const { registerHandler } = require("../handlers/register");
-const { loginHandler } = require("../handlers/login");
-const { adapt } = require("../middleware/adapt");
+const { registerHandler, registerCandidatHandler, registerEntrepriseHandler, loginHandler } = require("../controllers/authController");
+const adapt = require("../middleware/adapt");
 
 const router = express.Router();
 
-router.post("/register", adapt(registerHandler));
-router.post("/login", adapt(loginHandler));
+router.post("/api/auth/register", adapt(registerHandler));
+router.post("/api/auth/register/candidat", adapt(registerCandidatHandler));
+router.post("/api/auth/register/entreprise", adapt(registerEntrepriseHandler));
+router.post("/api/auth/login", adapt(loginHandler));
 
 module.exports = router;

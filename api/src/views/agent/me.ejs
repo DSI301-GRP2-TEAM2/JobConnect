@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon espace - JobConnect Agent</title>
+    <link rel="stylesheet" href="/css/agent.css">
+</head>
+<body>
+    <header class="agent-header">
+        <nav class="agent-nav" aria-label="Navigation Agent">
+            <a href="/me" class="brand-title">JobConnect</a>
+            <ul class="nav-menu">
+                <li><a href="/agent/offres" class="nav-link">Offres en attente</a></li>
+                <li><a href="/agent/categories" class="nav-link">Catégories</a></li>
+            </ul>
+            <div class="agent-profile"><span>Agent Modérateur</span><span class="badge-agent">Agent</span></div>
+        </nav>
+    </header>
+
+    <main class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">Bienvenue <%= user.email || "agent" %></h1>
+            <p class="page-subtitle">Vous êtes connecté en tant qu'agent modérateur.</p>
+        </div>
+
+        <div class="offers-list">
+            <article class="offer-card">
+                <h2 class="offer-title">Offres en attente</h2>
+                <p class="offer-meta">Valider ou refuser les offres soumises par les entreprises.</p>
+                <div class="offer-actions">
+                    <a class="review-link" href="/agent/offres">Modérer les offres</a>
+                </div>
+            </article>
+            <article class="offer-card">
+                <h2 class="offer-title">Catégories</h2>
+                <p class="offer-meta">Consulter et créer les catégories d'offres.</p>
+                <div class="offer-actions">
+                    <a class="review-link" href="/agent/categories">Gérer les catégories</a>
+                </div>
+            </article>
+        </div>
+    </main>
+</body>
+</html>

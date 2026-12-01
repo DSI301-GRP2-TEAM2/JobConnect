@@ -4,9 +4,10 @@ const path = require("path");
 
 const authRoutes = require("./routes/auth.routes");
 const categoriesRoutes = require("./routes/categories.routes");
+const agentRoutes = require("./routes/agent.routes");
 const offresRoutes = require("./routes/offres.routes");
 const candidatsRoutes = require("./routes/candidats.routes");
-const agentRoutes = require("./routes/agent.routes");
+const agentAuthRoutes = require("./routes/agentAuth.routes"); // US-03: login/me EJS (Agent)
 
 const app = express();
 
@@ -14,7 +15,6 @@ app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
 app.use(express.static(path.join(__dirname, "public")));
-app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
 const origins = (process.env.CORS_ORIGIN || "")
   .split(",")
@@ -31,11 +31,14 @@ app.use(express.urlencoded({ extended: true }));
 
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
-app.use("/api/auth", authRoutes);
-app.use("/api/categories", categoriesRoutes);
-app.use("/api/offres", offresRoutes);
-app.use("/api/candidats", candidatsRoutes);
-app.use("/agent", agentRoutes);
+// US-03 : connexion EJS réservée aux Agents (login, /me)
+app.use(agentAuthRoutes);
+
+app.use(authRoutes);
+app.use(categoriesRoutes);
+app.use(agentRoutes);
+app.use(offresRoutes);
+app.use(candidatsRoutes);
 
 app.use((err, req, res, next) => {
   if (err.type === "entity.parse.failed") {

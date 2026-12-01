@@ -8,7 +8,7 @@
     <button class="btn btn-primary btn-sm" (click)="authService.openLoginModal()">Connexion Candidat</button>
   </div>
 
-  <div class="card-profil">
+  <div *ngIf="authService.isAuthenticated()" class="card-profil">
     <h2 class="card-title">Informations personnelles</h2>
 
     <div *ngIf="successMessage" class="alert alert-success">
@@ -135,7 +135,7 @@
     </form>
   </div>
 
-  <div class="card-profil">
+  <div *ngIf="authService.isAuthenticated()" class="card-profil cv-card">
     <h2 class="card-title">Mon CV</h2>
 
     <div
@@ -179,7 +179,9 @@
         <span class="cv-badge-icon checkmark">✓</span>
         <div class="cv-status-details">
           <div class="cv-filename">{{ getCvFilename() }}</div>
-          <div class="cv-meta">{{ formatFileSize(profil.cvTaille) }} · Importé avec succès</div>
+          <div class="cv-meta">
+            <ng-container *ngIf="formatFileSize(profil.cvTaille)">{{ formatFileSize(profil.cvTaille) }} · </ng-container>Importé avec succès
+          </div>
         </div>
       </div>
       <div class="cv-status-right">

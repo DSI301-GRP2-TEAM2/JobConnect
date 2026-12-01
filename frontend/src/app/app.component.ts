@@ -1,28 +1,25 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CatalogueComponent } from './components/catalogue/catalogue.component';
-import { ProfilComponent } from './components/profil/profil.component';
+import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from './services/auth.service';
+import { EntrepriseViewService } from './services/entreprise-view.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, CatalogueComponent, ProfilComponent],
+  imports: [CommonModule, FormsModule, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
 export class AppComponent {
-  currentView: 'offres' | 'profil' = 'offres';
+  authService = inject(AuthService);
+  entrepriseView = inject(EntrepriseViewService);
+  private router = inject(Router);
+
   loginEmail = '';
   loginMdp = '';
   loginError = '';
-
-  constructor(public authService: AuthService) {}
-
-  setView(view: 'offres' | 'profil'): void {
-    this.currentView = view;
-  }
 
   getInitials(): string {
     const user = this.authService.currentUser;
@@ -38,7 +35,9 @@ export class AppComponent {
       next: () => {
         this.loginEmail = '';
         this.loginMdp = '';
-        window.location.reload();
+        if (!this.router.url.startsWith('/profil')) {
+          window.location.reload();
+        }
       },
       error: (err) => {
         this.loginError = err.error?.error || 'Identifiants incorrects';

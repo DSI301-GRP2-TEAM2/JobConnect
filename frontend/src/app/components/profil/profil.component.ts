@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { ProfilService } from '../../services/profil.service';
 import { AuthService } from '../../services/auth.service';
 import { ProfilCandidat } from '../../models/profil.model';
@@ -12,7 +13,7 @@ import { ProfilCandidat } from '../../models/profil.model';
   templateUrl: './profil.component.html',
   styleUrls: ['./profil.component.css']
 })
-export class ProfilComponent implements OnInit {
+export class ProfilComponent implements OnInit, OnDestroy {
   profil: ProfilCandidat = {
     nom: '',
     prenom: '',
@@ -28,12 +29,12 @@ export class ProfilComponent implements OnInit {
   loading: boolean = false;
   successMessage: string = '';
   errorMessage: string = '';
-
-  isDragOver: boolean = false;
   cvUploading: boolean = false;
   cvDeleting: boolean = false;
+  isDragOver: boolean = false;
   cvErrorMessage: string = '';
   cvErrorFilename: string = '';
+  private authSub?: Subscription;
 
   constructor(
     private profilService: ProfilService,
@@ -41,16 +42,26 @@ export class ProfilComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    if (this.authService.isAuthenticated()) {
-      this.loadProfil();
-    } else {
-      const u = this.authService.currentUser;
-      if (u) {
-        this.profil.nom = u.nom || '';
-        this.profil.prenom = u.prenom || '';
-        this.profil.email = u.email || '';
+    this.authSub = this.authService.authState$.subscribe((user) => {
+      if (user && this.authService.isAuthenticated()) {
+        this.loadProfil();
+      } else {
+        this.profil = {
+          nom: '',
+          prenom: '',
+          email: '',
+          telephone: '',
+          ville: '',
+          titre: '',
+          competences: [],
+          bio: ''
+        };
       }
-    }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.authSub?.unsubscribe();
   }
 
   loadProfil(): void {
@@ -172,16 +183,15 @@ export class ProfilComponent implements OnInit {
     this.isDragOver = false;
 
     if (event.dataTransfer && event.dataTransfer.files.length > 0) {
-      const file = event.dataTransfer.files[0];
-      this.handleFile(file);
+      this.handleFile(event.dataTransfer.files[0]);
     }
   }
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-      this.handleFile(file);
+      this.handleFile(input.files[0]);
+      input.value = '';
     }
   }
 
@@ -190,7 +200,8 @@ export class ProfilComponent implements OnInit {
     this.cvErrorFilename = '';
 
     const allowed = ['.pdf', '.docx', '.doc'];
-    const ext = '.' + file.name.split('.').pop()?.toLowerCase();
+    const parts = file.name.split('.');
+    const ext = parts.length > 1 ? '.' + parts.pop()!.toLowerCase() : '';
     if (!allowed.includes(ext)) {
       this.cvErrorFilename = file.name;
       this.cvErrorMessage = 'Format non supporté. Veuillez utiliser un fichier PDF ou DOCX';
@@ -215,7 +226,7 @@ export class ProfilComponent implements OnInit {
         if (res.user) {
           this.profil.cv = res.user.cv;
           this.profil.cvNomOriginal = res.user.cvNomOriginal || file.name;
-          this.profil.cvTaille = res.user.cvTaille || file.size;
+          this.profil.cvTaille = res.user.cvTaille ?? file.size;
           this.profil.cvDateUpload = res.user.cvDateUpload;
         } else {
           this.profil.cv = res.cv;
@@ -260,13 +271,11 @@ export class ProfilComponent implements OnInit {
       const parts = this.profil.cv.split('/');
       return parts[parts.length - 1];
     }
-    const prenom = this.profil.prenom || 'Sarah';
-    const nom = this.profil.nom || 'Jérôme';
-    return `CV_${prenom}_${nom}_2023.pdf`;
+    return '';
   }
 
   formatFileSize(bytes?: number): string {
-    if (!bytes || bytes <= 0) return '2.4 Mo';
+    if (!bytes || bytes <= 0) return '';
     if (bytes >= 1024 * 1024) {
       return (bytes / (1024 * 1024)).toFixed(1) + ' Mo';
     }

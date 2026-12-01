@@ -181,11 +181,10 @@
 }
 
 .dropzone {
-  border: 1px solid #0f172a;
+  border: 1.5px dashed #cbd5e1;
   border-radius: 8px;
-  padding: 2.2rem 1.5rem;
-  text-align: center;
-  background: #ffffff;
+  background: #f8fafc;
+  padding: 2.25rem 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
